@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Typecheck, Test, Env & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache npm / package metadata
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json', 'bun.lock', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Environment validation check
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_PROJECT_NAME: ${{ vars.VITE_SUPABASE_PROJECT_NAME }}
+          VITE_APP_URL: ${{ vars.VITE_APP_URL }}
+        run: |
+          if [ "${{ vars.STRICT_CI_ENV }}" = "true" ]; then
+            npm run check:env:strict
+          else
+            npm run check:env
+          fi
+
+      - name: Production build
+        run: npm run build
+
+      - name: Secret hygiene scan (src & dist)
+        run: npm run check:secrets
+
+  edge-functions:
+    name: Edge Functions Syntax Check (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Edge Functions with Deno if available
+        run: |
+          if command -v deno >/dev/null 2>&1; then
+            deno check supabase/functions/*/index.ts
+          elif command -v supabase >/dev/null 2>&1; then
+            echo "Supabase CLI detected — verify Edge Functions via supabase functions deploy."
+          else
+            echo "Deno / Supabase CLI not installed in runner; skipping optional Edge Function check."
+          fi

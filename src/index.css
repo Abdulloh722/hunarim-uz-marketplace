@@ -1,0 +1,400 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #faf9f6;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f3f2ee;
+    --text-primary: #14171d;
+    --text-secondary: #525866;
+    --border-hairline: #e4e2da;
+    --accent-lapis: #1d4e89;
+    --accent-lapis-hover: #153b68;
+    --accent-brass: #9a6b2f;
+  }
+
+  .dark {
+    --bg-canvas: #101216;
+    --bg-surface: #171a20;
+    --bg-subtle: #1e222a;
+    --text-primary: #f4f4f0;
+    --text-secondary: #a1a7b3;
+    --border-hairline: #272c36;
+    --accent-lapis: #4b83c9;
+    --accent-lapis-hover: #3b6fb0;
+    --accent-brass: #c4914e;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hnrFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hnrFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hnrModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hnrDrawerLeftIn {
+  from {
+    opacity: 0.4;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hnrBannerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hnrShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.page-enter {
+  animation: hnrFadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-item {
+  animation: hnrFadeSlideUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 8) * 45ms);
+}
+
+.stagger-grid > * {
+  animation: hnrFadeSlideUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stagger-grid > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-grid > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-grid > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-grid > *:nth-child(4) { animation-delay: 120ms; }
+.stagger-grid > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-grid > *:nth-child(6) { animation-delay: 200ms; }
+.stagger-grid > *:nth-child(7) { animation-delay: 240ms; }
+.stagger-grid > *:nth-child(8) { animation-delay: 280ms; }
+.stagger-grid > *:nth-child(n+9) { animation-delay: 320ms; }
+
+.modal-backdrop-enter {
+  animation: hnrFadeIn 180ms ease-out both;
+}
+
+.modal-panel-enter {
+  animation: hnrModalIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-panel-enter {
+  animation: hnrDrawerLeftIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mobile-menu-enter {
+  animation: hnrFadeSlideUp 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toast-enter {
+  animation: hnrFadeSlideUp 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.banner-slide-enter {
+  animation: hnrBannerSlideDown 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #eceae2 25%, #f7f6f1 50%, #eceae2 75%);
+  background-size: 200% 100%;
+  animation: hnrShimmer 1.4s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(90deg, #1d212a 25%, #272d39 50%, #1d212a 75%);
+  background-size: 200% 100%;
+}
+
+@property --ai-glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes aiGlowSpin {
+  from {
+    --ai-glow-angle: 0deg;
+  }
+  to {
+    --ai-glow-angle: 360deg;
+  }
+}
+
+/* Google AI Mode two-layer rotating conic-gradient shell */
+.ai-glow-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.ai-glow-shell::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ai-glow-angle),
+    #4285F4,
+    #EA4335,
+    #FBBC05,
+    #34A853,
+    #4285F4
+  );
+  filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ai-glow-shell::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  z-index: 2;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ai-glow-angle),
+    #4285F4,
+    #EA4335,
+    #FBBC05,
+    #34A853,
+    #4285F4
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ai-glow-shell:hover::before,
+.ai-glow-shell:hover::after {
+  opacity: 0.25;
+  animation: aiGlowSpin 3.5s linear infinite;
+}
+
+.ai-glow-shell:focus-within::before {
+  opacity: 0.55;
+  animation: aiGlowSpin 3.5s linear infinite;
+}
+
+.dark .ai-glow-shell:focus-within::before {
+  opacity: 0.45;
+}
+
+.ai-glow-shell:focus-within::after {
+  opacity: 1;
+  animation: aiGlowSpin 3.5s linear infinite;
+}
+
+.ai-glow-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]),
+.ai-glow-shell textarea,
+.ai-glow-shell select,
+.ai-glow-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ai-glow-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):focus,
+.ai-glow-shell textarea:focus,
+.ai-glow-shell select:focus,
+.ai-glow-inner:focus {
+  border-color: transparent;
+  outline: none;
+}
+
+/* Global rotating conic-gradient focus & hover glow for standalone inputs, textareas, and selects */
+:root {
+  --hnr-field-bg: #faf9f6;
+}
+
+.dark {
+  --hnr-field-bg: #101216;
+}
+
+.bg-white {
+  --hnr-field-bg: #ffffff;
+}
+
+.bg-\[\#faf9f6\] {
+  --hnr-field-bg: #faf9f6;
+}
+
+.bg-\[\#f3f2ee\] {
+  --hnr-field-bg: #f3f2ee;
+}
+
+.dark .dark\:bg-\[\#171a20\] {
+  --hnr-field-bg: #171a20;
+}
+
+.dark .dark\:bg-\[\#1e222a\] {
+  --hnr-field-bg: #1e222a;
+}
+
+.dark .dark\:bg-\[\#101216\] {
+  --hnr-field-bg: #101216;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not(.ai-glow-inner):not(:is(.ai-glow-shell *)),
+textarea:not(.ai-glow-inner):not(:is(.ai-glow-shell *)),
+select:not(.ai-glow-inner):not(:is(.ai-glow-shell *)) {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not(.ai-glow-inner):not(:is(.ai-glow-shell *)):hover:not(:focus),
+textarea:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):hover:not(:focus),
+select:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):hover:not(:focus) {
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--hnr-field-bg), var(--hnr-field-bg)),
+    conic-gradient(
+      from var(--ai-glow-angle),
+      rgba(66, 133, 244, 0.35),
+      rgba(234, 67, 53, 0.35),
+      rgba(251, 188, 5, 0.35),
+      rgba(52, 168, 83, 0.35),
+      rgba(66, 133, 244, 0.35)
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 0 8px rgba(66, 133, 244, 0.14), 0 0 10px rgba(234, 67, 53, 0.1);
+  animation: aiGlowSpin 3.5s linear infinite;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus,
+textarea:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus,
+select:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus {
+  outline: none;
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--hnr-field-bg), var(--hnr-field-bg)),
+    conic-gradient(
+      from var(--ai-glow-angle),
+      #4285F4,
+      #EA4335,
+      #FBBC05,
+      #34A853,
+      #4285F4
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    0 0 0 0.75px rgba(66, 133, 244, 0.2),
+    0 0 10px rgba(66, 133, 244, 0.3),
+    0 0 14px rgba(234, 67, 53, 0.2),
+    0 0 12px rgba(251, 188, 5, 0.18),
+    0 0 14px rgba(52, 168, 83, 0.22);
+  animation: aiGlowSpin 3.5s linear infinite;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus,
+.dark textarea:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus,
+.dark select:not(.ai-glow-inner):not(:is(.ai-glow-shell *)):focus {
+  box-shadow:
+    0 0 0 0.75px rgba(66, 133, 244, 0.24),
+    0 0 10px rgba(66, 133, 244, 0.26),
+    0 0 12px rgba(234, 67, 53, 0.18),
+    0 0 10px rgba(251, 188, 5, 0.14),
+    0 0 12px rgba(52, 168, 83, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ai-glow-shell::before,
+  .ai-glow-shell::after,
+  .ai-glow-shell:hover::before,
+  .ai-glow-shell:hover::after,
+  .ai-glow-shell:focus-within::before,
+  .ai-glow-shell:focus-within::after,
+  input:hover,
+  input:focus,
+  textarea:hover,
+  textarea:focus,
+  select:hover,
+  select:focus {
+    animation: none !important;
+  }
+}
+
+

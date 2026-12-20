@@ -1,0 +1,6 @@
+{
+  "name": "Hunarim.uz",
+  "description": "O'zbekiston hunarmandlari va qo'l mehnati mahsulotlari savdo maydoni",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
