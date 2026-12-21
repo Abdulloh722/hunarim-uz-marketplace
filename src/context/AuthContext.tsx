@@ -24,6 +24,8 @@ import {
   type OtpVerificationReason,
 } from '../utils/otpVerification';
 
+const RESET_TOKEN_STORAGE_KEY = 'hunarim_reset_token';
+
 export interface VerifyOtpCompletionResult {
   verified: boolean;
   reason?: OtpVerificationReason;
@@ -31,6 +33,7 @@ export interface VerifyOtpCompletionResult {
   signedInUser?: Profile;
   needsManualPasswordLogin?: boolean;
   emailConfirmedError?: boolean;
+  resetToken?: string;
   error?: string;
   email: string;
   accountType: 'customer' | 'artisan';
@@ -400,7 +403,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const finalizeVerifiedChallenge = useCallback(
-    async (verifiedChallenge: OtpChallenge): Promise<VerifyOtpCompletionResult> => {
+    async (
+      verifiedChallenge: OtpChallenge,
+      resetToken?: string
+    ): Promise<VerifyOtpCompletionResult> => {
       saveOtpChallengeToSession(verifiedChallenge);
       setOtpChallenge(verifiedChallenge);
       if (verifiedChallenge.email) {
@@ -414,6 +420,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return {
             verified: true,
             signedInUser,
+            resetToken,
             email: verifiedChallenge.email,
             accountType: verifiedChallenge.accountType,
             returnTo: verifiedChallenge.returnTo,
@@ -423,6 +430,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return {
               verified: true,
               emailConfirmedError: true,
+              resetToken,
               error: err.message,
               email: verifiedChallenge.email,
               accountType: verifiedChallenge.accountType,
@@ -432,6 +440,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return {
             verified: true,
             needsManualPasswordLogin: true,
+            resetToken,
             error: err instanceof Error ? err.message : undefined,
             email: verifiedChallenge.email,
             accountType: verifiedChallenge.accountType,
@@ -443,6 +452,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return {
         verified: true,
         needsManualPasswordLogin: true,
+        resetToken,
         email: verifiedChallenge.email,
         accountType: verifiedChallenge.accountType,
         returnTo: verifiedChallenge.returnTo,
@@ -450,7 +460,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [login]
   );
-
+ 
   const verifyOtpAndComplete = useCallback(
     async (codeInput: string): Promise<VerifyOtpCompletionResult> => {
       const email = otpChallenge?.email ?? '';
@@ -524,6 +534,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           };
         }
 
+        if (serverRes.resetToken) {
+          try {
+            sessionStorage.setItem(RESET_TOKEN_STORAGE_KEY, serverRes.resetToken);
+          } catch {
+            // ignore storage errors
+          }
+        }
+
         const verifiedChallenge: OtpChallenge = {
           ...otpChallenge,
           verified: true,
@@ -531,7 +549,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           verifiedAt: Date.now(),
           code: undefined,
         };
-        return finalizeVerifiedChallenge(verifiedChallenge);
+        return finalizeVerifiedChallenge(verifiedChallenge, serverRes.resetToken);
       }
 
       // Local hardened preview challenge verification

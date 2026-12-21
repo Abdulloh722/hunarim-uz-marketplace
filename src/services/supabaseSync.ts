@@ -1141,6 +1141,7 @@ export interface OtpVerifyServerResponse {
   attemptsRemaining?: number;
   channel?: 'email' | 'sms';
   destination?: string;
+  resetToken?: string;
   error?: string;
 }
 
@@ -1348,6 +1349,7 @@ export async function verifyOtpViaSupabase(input: {
         typeof payload.attemptsRemaining === 'number' ? payload.attemptsRemaining : undefined,
       channel: payload.channel === 'sms' ? 'sms' : payload.channel === 'email' ? 'email' : undefined,
       destination: typeof payload.destination === 'string' ? payload.destination : undefined,
+      resetToken: typeof payload.resetToken === 'string' ? payload.resetToken : undefined,
     };
   } catch {
     return {
@@ -1356,5 +1358,52 @@ export async function verifyOtpViaSupabase(input: {
       reason: 'server_error',
       error: 'Verification service is currently unreachable.',
     };
+  }
+}
+
+export async function resetPasswordViaSupabase(input: {
+  resetToken: string;
+  password: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: 'Supabase client is not configured.' };
+  }
+
+  try {
+    const { data, error } = await supabase.functions.invoke('otp-service', {
+      body: {
+        action: 'reset_password',
+        reset_token: input.resetToken,
+        password: input.password,
+      },
+    });
+
+    if (error) {
+      const parsed = await parseInvokeErrorBody(error);
+      return {
+        ok: false,
+        error:
+          (parsed && typeof parsed.error === 'string' ? parsed.error : null) ||
+          error.message ||
+          'Parolni yangilab bo‘lmadi.',
+      };
+    }
+
+    if (!data || typeof data !== 'object') {
+      return { ok: false, error: 'Serverdan noto‘g‘ri javob qaytdi.' };
+    }
+
+    const payload = data as Record<string, unknown>;
+    if (!payload.ok) {
+      return {
+        ok: false,
+        error: typeof payload.error === 'string' ? payload.error : 'Parolni yangilab bo‘lmadi.',
+      };
+    }
+
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Tarmoq xatoligi. Qayta urinib ko‘ring.' };
   }
 }
