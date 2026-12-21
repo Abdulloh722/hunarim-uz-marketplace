@@ -25,7 +25,6 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthPrompt } from '../../context/AuthModalContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
-import { getAppBaseUrl } from '../../config/env';
 import { HERO_ATELIER_IMAGE } from '../../data/seedData';
 import { filterAndSortProducts } from '../../utils/marketplaceLogic';
 
@@ -97,27 +96,12 @@ export function HomePage() {
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/products');
   };
 
-  const siteUrl = getAppBaseUrl();
-
   return (
     <PublicLayout>
       <SeoHead
-        title={t('home.seoTitle')}
-        description={t('home.seoDescription')}
+        title="Hunarim.uz — O'zbekiston qo'l mehnati mahsulotlari savdo maydoni"
+        description="Rishton kulolchiligi, Marg'ilon ipak matolari, Buxoro so'zanasi va Chust pichoqlari — to'g'ridan-to'g'ri o'zbek ustalaridan xarid qiling."
         canonicalPath="/"
-        image={HERO_ATELIER_IMAGE}
-        imageAlt={t('home.heroImageAlt')}
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'Hunarim.uz',
-          url: `${siteUrl}/`,
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: `${siteUrl}/search?q={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-          },
-        }}
       />
 
       {/* Section 1: Unified Dark Editorial Hero */}
@@ -127,8 +111,7 @@ export function HomePage() {
           <div className="absolute inset-0 lg:left-[28%] pointer-events-none select-none">
             <CraftImage
               src={HERO_ATELIER_IMAGE}
-              alt={t('home.heroImageAlt')}
-              priority
+              alt="Samarqand hunarmandlik ustaxonasi: Rishton sopol idishlari, o'yma yog'och va adras"
               className="w-full h-full object-cover object-center lg:object-[62%_center]"
             />
           </div>
@@ -446,11 +429,7 @@ export function HomePage() {
                     <div className="w-16 h-16 rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1b2233] shrink-0">
                       <CraftImage
                         src={artisan.avatarUrl}
-                        alt={t('catalog.artisanAvatarAlt', {
-                          name: artisan.fullName,
-                          specialty: artisan.craftSpecialty,
-                          region: artisan.district || artisan.region,
-                        })}
+                        alt={artisan.fullName}
                         fallbackLabel={artisan.fullName}
                         className="w-full h-full object-cover"
                       />

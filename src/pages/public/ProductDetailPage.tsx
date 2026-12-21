@@ -11,13 +11,11 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthPrompt } from '../../context/AuthModalContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
-import { getAppBaseUrl } from '../../config/env';
 import { getLocalizedProductStatus } from '../../i18n/translations';
 import { marketplaceService } from '../../services/marketplaceService';
 import { formatDateUz, formatUZS } from '../../utils/format';
 import { formatDeliveryOptionsLabel } from '../../utils/listingValidation';
 import { canViewProductDetail } from '../../utils/marketplaceLogic';
-import { resolveSeoImageUrl } from '../../utils/seo';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
@@ -79,7 +77,6 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <PublicLayout>
-        <SeoHead title={t('product.notFoundTitle')} noIndex />
         <div className="max-w-[900px] mx-auto px-4 py-16 text-center">
           <h1 className="font-display text-3xl font-semibold">{t('product.notFoundTitle')}</h1>
           <Link to="/products" className="inline-block mt-4 text-sm font-medium text-[#1d4e89] hover:underline">
@@ -211,49 +208,23 @@ export function ProductDetailPage() {
     }
   };
 
-  const primaryImageAlt = t('product.imageAlt', {
-    name: product.name,
-    category: category?.name ?? t('product.craftFallback'),
-    region: product.region,
-  });
-  const baseUrl = getAppBaseUrl();
-  const productUrl = `${baseUrl}/products/${product.slug}`;
-  const seoImage = resolveSeoImageUrl(product.images[0], baseUrl);
-
   return (
     <PublicLayout>
       <SeoHead
         title={product.name}
         description={product.description.slice(0, 155)}
         canonicalPath={`/products/${product.slug}`}
-        image={product.images[0]}
-        imageAlt={primaryImageAlt}
-        ogType="product"
-        noIndex={!isPubliclyPublished}
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: product.name,
           description: product.description,
-          image: seoImage,
-          sku: product.slug,
-          brand: shop?.shopName || artisan?.fullName || 'Hunarim.uz',
           offers: {
             '@type': 'Offer',
-            url: productUrl,
             priceCurrency: 'UZS',
             price: product.priceUzs,
             availability: product.stockQuantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           },
-          ...(product.reviewsCount > 0
-            ? {
-                aggregateRating: {
-                  '@type': 'AggregateRating',
-                  ratingValue: product.ratingAvg,
-                  reviewCount: product.reviewsCount,
-                },
-              }
-            : {}),
         }}
       />
 
@@ -278,13 +249,8 @@ export function ProductDetailPage() {
             <div className="aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36]">
               <CraftImage
                 src={product.images[activeImageIdx] ?? product.images[0]}
-                alt={
-                  product.images.length > 1
-                    ? `${primaryImageAlt} (${activeImageIdx + 1}/${product.images.length})`
-                    : primaryImageAlt
-                }
+                alt={product.name}
                 fallbackLabel={product.name}
-                priority
                 className="w-full h-full object-cover"
               />
             </div>
@@ -295,24 +261,12 @@ export function ProductDetailPage() {
                     key={img + i}
                     type="button"
                     onClick={() => setActiveImageIdx(i)}
-                    aria-label={t('product.galleryThumbAlt', {
-                      name: product.name,
-                      index: i + 1,
-                      total: product.images.length,
-                    })}
+                    aria-label={`${product.name} surat ${i + 1}`}
                     className={`w-24 aspect-[4/3] rounded-md overflow-hidden border ${
                       i === activeImageIdx ? 'border-[#1d4e89]' : 'border-[#e4e2da] dark:border-[#272c36]'
                     }`}
                   >
-                    <CraftImage
-                      src={img}
-                      alt={t('product.galleryThumbAlt', {
-                        name: product.name,
-                        index: i + 1,
-                        total: product.images.length,
-                      })}
-                      className="w-full h-full object-cover"
-                    />
+                    <CraftImage src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

@@ -6,7 +6,6 @@ interface CraftImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
-  priority?: boolean;
 }
 
 function isSafeImageSrc(src: string): boolean {
@@ -22,13 +21,7 @@ function isSafeImageSrc(src: string): boolean {
   }
 }
 
-export function CraftImage({
-  src,
-  alt,
-  className = '',
-  fallbackLabel,
-  priority = false,
-}: CraftImageProps) {
+export function CraftImage({ src, alt, className = '', fallbackLabel }: CraftImageProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -53,9 +46,7 @@ export function CraftImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading={priority ? 'eager' : 'lazy'}
-      decoding="async"
-      fetchPriority={priority ? 'high' : 'auto'}
+      loading="lazy"
       onError={() => setFailed(true)}
       className={className}
     />

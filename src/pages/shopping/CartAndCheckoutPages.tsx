@@ -41,7 +41,7 @@ export function CartPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title={t('cart.pageTitle')} canonicalPath="/cart" noIndex />
+      <SeoHead title={t('cart.pageTitle')} canonicalPath="/cart" />
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-10">
         <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-6">{t('cart.pageTitle')}</h1>
 
@@ -88,11 +88,7 @@ export function CartPage() {
                   >
                     <div className="flex items-center gap-4">
                       <div className="w-20 h-16 rounded-md overflow-hidden bg-[#f3f2ee] shrink-0">
-                        <CraftImage
-                          src={product.images[0]}
-                          alt={`${product.name}${shop?.shopName ? ` — ${shop.shopName}` : ''}`}
-                          className="w-full h-full object-cover"
-                        />
+                        <CraftImage src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
                       </div>
                       <div>
                         <Link to={`/products/${product.slug}`} className="text-sm font-semibold hover:underline">
@@ -288,7 +284,7 @@ export function CheckoutPage() {
   if (completedReceipt) {
     return (
       <PublicLayout>
-        <SeoHead title="Buyurtma tasdiqlandi" noIndex />
+        <SeoHead title="Buyurtma tasdiqlandi" />
         <div className="max-w-[760px] mx-auto px-4 py-12">
           <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-5">
             <p className="text-xs font-mono-tabular text-[#15803d] dark:text-[#4ade80]">
@@ -363,7 +359,7 @@ export function CheckoutPage() {
   if (cart.length === 0) {
     return (
       <PublicLayout>
-        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" noIndex />
+        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" />
         <div className="max-w-[760px] mx-auto px-4 py-12">
           <div className="p-8 sm:p-10 text-center rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
             <h1 className="font-display text-2xl sm:text-3xl font-semibold">{t('checkout.emptyTitle')}</h1>
@@ -387,7 +383,7 @@ export function CheckoutPage() {
   if (splitGroups.length === 0 && catalogSyncing) {
     return (
       <PublicLayout>
-        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" noIndex />
+        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" />
         <PageLoadingSpinner label={t('checkout.loadingCart')} />
       </PublicLayout>
     );
@@ -396,7 +392,7 @@ export function CheckoutPage() {
   if (splitGroups.length === 0) {
     return (
       <PublicLayout>
-        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" noIndex />
+        <SeoHead title={t('checkout.pageTitle')} canonicalPath="/checkout" />
         <div className="max-w-[760px] mx-auto px-4 py-12">
           <div className="p-8 text-center rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
             <h1 className="font-display text-2xl font-semibold">{t('checkout.notFoundTitle')}</h1>

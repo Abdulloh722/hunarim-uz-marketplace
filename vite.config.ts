@@ -2,55 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import {defineConfig} from 'vite';
 
-const DEFAULT_BASE_URL = 'https://hunarim.uz';
-
-function resolveViteAppBaseUrl(raw?: string): string {
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed) return DEFAULT_BASE_URL;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return DEFAULT_BASE_URL;
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, '');
-    return cleanPath && cleanPath !== '/' ? `${parsed.origin}${cleanPath}` : parsed.origin;
-  } catch {
-    return DEFAULT_BASE_URL;
-  }
-}
-
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const appBaseUrl = resolveViteAppBaseUrl(env.VITE_APP_URL ?? process.env.VITE_APP_URL);
-
+export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      {
-        name: 'apply-vite-app-url-to-seo-assets',
-        transformIndexHtml(html: string): string {
-          if (appBaseUrl === DEFAULT_BASE_URL) {
-            return html;
-          }
-          return html.split(DEFAULT_BASE_URL).join(appBaseUrl);
-        },
-        closeBundle(error?: Error): void {
-          if (error || appBaseUrl === DEFAULT_BASE_URL) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          for (const fileName of ['robots.txt', 'sitemap.xml']) {
-            const targetPath = path.join(distDir, fileName);
-            if (fs.existsSync(targetPath)) {
-              const original = fs.readFileSync(targetPath, 'utf8');
-              fs.writeFileSync(targetPath, original.split(DEFAULT_BASE_URL).join(appBaseUrl), 'utf8');
-            }
-          }
-        },
-      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

@@ -56,7 +56,6 @@ const TermsPage = lazy(() => loadInfo().then((m) => ({ default: m.TermsPage })))
 const PrivacyPage = lazy(() => loadInfo().then((m) => ({ default: m.PrivacyPage })));
 const SellerGuidePage = lazy(() => loadInfo().then((m) => ({ default: m.SellerGuidePage })));
 const BuyerGuidePage = lazy(() => loadInfo().then((m) => ({ default: m.BuyerGuidePage })));
-const ShippingReturnsPage = lazy(() => loadInfo().then((m) => ({ default: m.ShippingReturnsPage })));
 const ReportPage = lazy(() => loadInfo().then((m) => ({ default: m.ReportPage })));
 const NotFoundPage = lazy(() => loadInfo().then((m) => ({ default: m.NotFoundPage })));
 
@@ -188,7 +187,6 @@ export default function App() {
                       <Route path="/privacy" element={<PrivacyPage />} />
                       <Route path="/seller-guide" element={<SellerGuidePage />} />
                       <Route path="/buyer-guide" element={<BuyerGuidePage />} />
-                      <Route path="/shipping" element={<ShippingReturnsPage />} />
                       <Route path="/report" element={<ReportPage />} />
                       <Route path="/cart" element={<CartPage />} />
                       <Route path="/checkout" element={<CheckoutPage />} />

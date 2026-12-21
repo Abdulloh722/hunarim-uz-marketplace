@@ -45,7 +45,7 @@ export function ListingRowCard({
           <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-md overflow-hidden border border-[#e4e2da] dark:border-[#272c36] bg-[#f3f2ee] dark:bg-[#1e222a] shrink-0">
             <CraftImage
               src={image}
-              alt={`${title} — ${metaText}`}
+              alt={title}
               fallbackLabel={title}
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
             />

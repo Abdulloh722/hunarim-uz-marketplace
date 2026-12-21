@@ -61,7 +61,7 @@ export function AdminOverviewPage() {
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Statistika" navItems={ADMIN_NAV}>
-      <SeoHead title="Admin boshqaruv paneli" noIndex />
+      <SeoHead title="Admin boshqaruv paneli" />
       <div className="space-y-8">
         <h1 className="font-display text-3xl font-semibold">Platforma statistikasi</h1>
 
@@ -117,7 +117,7 @@ export function AdminVerificationsPage() {
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Tasdiqlashlar" navItems={ADMIN_NAV}>
-      <SeoHead title="Tasdiqlashlar — e'lonlar va hunarmandlar" noIndex />
+      <SeoHead title="Tasdiqlashlar — e'lonlar va hunarmandlar" />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -337,7 +337,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
 
     return (
       <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Foydalanuvchilar" navItems={ADMIN_NAV}>
-        <SeoHead title="Foydalanuvchilar" noIndex />
+        <SeoHead title="Foydalanuvchilar" />
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -528,7 +528,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Hunarmandlar" navItems={ADMIN_NAV}>
-      <SeoHead title="Hunarmandlar boshqaruvi" noIndex />
+      <SeoHead title="Hunarmandlar boshqaruvi" />
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <h1 className="font-display text-3xl font-semibold">
           {selectedArtisan ? selectedArtisan.fullName : `Hunarmandlar (${data.artisans.length})`}
@@ -725,7 +725,7 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
         breadcrumb={`Admin / Moderatsiya / ${selectedProduct.name}`}
         navItems={ADMIN_NAV}
       >
-        <SeoHead title={`${selectedProduct.name} — Moderatsiya`} noIndex />
+        <SeoHead title={`${selectedProduct.name} — Moderatsiya`} />
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1.5">
@@ -771,7 +771,7 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
                 <div className="aspect-[4/3] rounded-md overflow-hidden border border-[#e4e2da] dark:border-[#272c36] bg-[#f3f2ee] dark:bg-[#1e222a]">
                   <CraftImage
                     src={images[safeImageIndex]}
-                    alt={`${selectedProduct.name} — moderatsiya surati (${safeImageIndex + 1}/${images.length})`}
+                    alt={selectedProduct.name}
                     fallbackLabel={selectedProduct.name}
                     className="w-full h-full object-cover"
                   />
@@ -791,7 +791,7 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
                       >
                         <CraftImage
                           src={src}
-                          alt={`${selectedProduct.name} — ${idx + 1}-ko'rinish`}
+                          alt={`${selectedProduct.name} ${idx + 1}`}
                           className="w-full h-full object-cover"
                         />
                       </button>
@@ -1041,7 +1041,7 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
       breadcrumb={featuredOnly ? 'Admin / Tanlanganlar' : 'Admin / Mahsulotlar'}
       navItems={ADMIN_NAV}
     >
-      <SeoHead title="Mahsulotlar moderatsiyasi" noIndex />
+      <SeoHead title="Mahsulotlar moderatsiyasi" />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1170,7 +1170,7 @@ export function AdminCategoriesPage() {
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Kategoriyalar" navItems={ADMIN_NAV}>
-      <SeoHead title="Kategoriyalarni boshqarish" noIndex />
+      <SeoHead title="Kategoriyalarni boshqarish" />
       <h1 className="font-display text-3xl font-semibold mb-6">Kategoriyalar</h1>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-3">
@@ -1205,7 +1205,7 @@ export function AdminOrdersAndPaymentsPage() {
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Buyurtmalar va to'lovlar" navItems={ADMIN_NAV}>
-      <SeoHead title="Buyurtmalar va to'lovlar" noIndex />
+      <SeoHead title="Buyurtmalar va to'lovlar" />
       <div className="space-y-8">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
@@ -1312,7 +1312,7 @@ export function AdminReportsAndSupportPage({ mode }: { mode: 'reports' | 'suppor
       breadcrumb={`Admin / ${mode === 'reports' ? 'Shikoyatlar' : mode === 'support' ? "Qo'llab-quvvatlash" : 'Sharhlar'}`}
       navItems={ADMIN_NAV}
     >
-      <SeoHead title="Moderatsiya va murojaatlar" noIndex />
+      <SeoHead title="Moderatsiya va murojaatlar" />
       {mode === 'reports' && (
         <div className="space-y-4">
           <h1 className="font-display text-3xl font-semibold">Shikoyatlar ({data.reports.length})</h1>
@@ -1421,7 +1421,7 @@ export function AdminAuditAndSettingsPage({ mode }: { mode: 'audit' | 'settings'
       breadcrumb={`Admin / ${mode === 'audit' ? 'Audit jurnali' : mode === 'content' ? 'Kontent' : 'Sozlamalar'}`}
       navItems={ADMIN_NAV}
     >
-      <SeoHead title="Tizim sozlamalari" noIndex />
+      <SeoHead title="Tizim sozlamalari" />
       {mode === 'audit' ? (
         <div className="space-y-4">
           <h1 className="font-display text-3xl font-semibold">Audit jurnali</h1>

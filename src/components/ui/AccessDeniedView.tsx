@@ -5,7 +5,7 @@ import { SeoHead } from './SeoHead';
 export function AccessDeniedView() {
   return (
     <PublicLayout>
-      <SeoHead title="Ruxsat yo'q" noIndex />
+      <SeoHead title="Ruxsat yo'q" />
       <div className="max-w-[520px] mx-auto px-4 py-20 text-center space-y-4">
         <p className="font-mono-tabular text-xs font-semibold text-[#b91c1c] dark:text-[#f87171]">
           403

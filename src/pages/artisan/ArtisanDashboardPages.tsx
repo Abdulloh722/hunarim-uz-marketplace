@@ -106,7 +106,7 @@ export function ArtisanOverviewPage() {
       navItems={ARTISAN_NAV}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
-      <SeoHead title="Hunarmand boshqaruv paneli" noIndex />
+      <SeoHead title="Hunarmand boshqaruv paneli" />
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -313,7 +313,7 @@ export function ArtisanOnboardingPage() {
       breadcrumb="Kabinet / Hunarmand profilini to'ldirish"
       navItems={ARTISAN_NAV}
     >
-      <SeoHead title="Hunarmand profilini to'ldirish" noIndex />
+      <SeoHead title="Hunarmand profilini to'ldirish" />
       <div className="max-w-[780px] space-y-6">
         <div>
           <h1 className="font-display text-3xl font-semibold">Hunarmand profilini to'ldirish</h1>
@@ -338,7 +338,7 @@ export function ArtisanOnboardingPage() {
             <div className="w-16 h-16 rounded-md overflow-hidden border border-[#e4e2da] dark:border-[#272c36] bg-[#f3f2ee] dark:bg-[#1e222a] shrink-0">
               <CraftImage
                 src={avatarUrl || undefined}
-                alt={fullName ? `${fullName} — usta portreti` : 'Hunarmand portreti'}
+                alt={fullName || 'Hunarmand'}
                 fallbackLabel={fullName || user.fullName}
                 className="w-full h-full object-cover"
               />
@@ -632,7 +632,7 @@ export function ArtisanVerificationPage() {
 
   return (
     <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Tasdiqlash" navItems={ARTISAN_NAV}>
-      <SeoHead title="Hunarmandni tasdiqlash" noIndex />
+      <SeoHead title="Hunarmandni tasdiqlash" />
       <div className="max-w-[760px] space-y-6">
         <div className="flex items-center justify-between gap-4">
           <h1 className="font-display text-3xl font-semibold">Hunarmandlikni tasdiqlash</h1>
@@ -722,7 +722,7 @@ export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean
       navItems={ARTISAN_NAV}
       primaryAction={{ label: "Do'konni tahrirlash", to: '/artisan/shop/edit' }}
     >
-      <SeoHead title={shop.shopName} noIndex />
+      <SeoHead title={shop.shopName} />
       <div className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-3xl font-semibold">{shop.shopName}</h1>
@@ -810,7 +810,7 @@ export function ArtisanProductsPage() {
       navItems={ARTISAN_NAV}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
-      <SeoHead title="Mening e'lonlarim" noIndex />
+      <SeoHead title="Mening e'lonlarim" />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1072,7 +1072,7 @@ export function ArtisanProductDetailPage() {
       breadcrumb={`Mening e'lonlarim / ${product.name}`}
       navItems={ARTISAN_NAV}
     >
-      <SeoHead title={product.name} noIndex />
+      <SeoHead title={product.name} />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -1132,7 +1132,7 @@ export function ArtisanProductDetailPage() {
             <div className="aspect-[4/3] rounded-md overflow-hidden border border-[#e4e2da] dark:border-[#272c36] bg-[#f3f2ee] dark:bg-[#1e222a]">
               <CraftImage
                 src={images[safeImageIndex]}
-                alt={`${product.name} — asosiy ko'rinish (${safeImageIndex + 1}/${images.length})`}
+                alt={product.name}
                 fallbackLabel={product.name}
                 className="w-full h-full object-cover"
               />
@@ -1150,11 +1150,7 @@ export function ArtisanProductDetailPage() {
                         : 'border-[#e4e2da] dark:border-[#272c36] opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <CraftImage
-                      src={src}
-                      alt={`${product.name} — ${idx + 1}-ko'rinish`}
-                      className="w-full h-full object-cover"
-                    />
+                    <CraftImage src={src} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -1338,7 +1334,7 @@ export function ArtisanProductFormPage() {
       breadcrumb={existing ? "Mening e'lonlarim / Tahrirlash" : "Mening e'lonlarim / Yangi e'lon"}
       navItems={ARTISAN_NAV}
     >
-      <SeoHead title={existing ? "E'lonni tahrirlash" : "Yangi e'lon joylashtirish"} noIndex />
+      <SeoHead title={existing ? "E'lonni tahrirlash" : "Yangi e'lon joylashtirish"} />
       <div className="max-w-[820px] space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -1367,7 +1363,7 @@ export function ArtisanProductFormPage() {
             <div className="aspect-[4/3] max-w-[440px] rounded-md overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a]">
               <CraftImage
                 src={images[0]}
-                alt={title ? `${title} — oldindan ko'rish surati` : "Mahsulot oldindan ko'rish surati"}
+                alt={title || 'Mahsulot'}
                 fallbackLabel={title || 'Mahsulot'}
                 className="w-full h-full object-cover"
               />
@@ -1651,7 +1647,7 @@ export function ArtisanOrdersPage() {
 
   return (
     <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtmalar" navItems={ARTISAN_NAV}>
-      <SeoHead title="Ustaxona buyurtmalari" noIndex />
+      <SeoHead title="Ustaxona buyurtmalari" />
       <h1 className="font-display text-3xl font-semibold mb-6">Kiruvchi buyurtmalar ({orders.length})</h1>
       <div className="space-y-4">
         {orders.map((order) => (
@@ -1703,7 +1699,7 @@ export function ArtisanOrderDetailPage() {
 
   return (
     <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`Buyurtmalar / ${order.orderNumber}`} navItems={ARTISAN_NAV}>
-      <SeoHead title={`Buyurtma ${order.orderNumber}`} noIndex />
+      <SeoHead title={`Buyurtma ${order.orderNumber}`} />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-3xl font-semibold">Buyurtma {order.orderNumber}</h1>
@@ -1775,7 +1771,7 @@ export function ArtisanMessagesPage() {
 
   return (
     <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Xabarlar" navItems={ARTISAN_NAV}>
-      <SeoHead title="Xaridorlar bilan xabarlar" noIndex />
+      <SeoHead title="Xaridorlar bilan xabarlar" />
       <h1 className="font-display text-3xl font-semibold mb-6">Xabarlar</h1>
       {convs.length === 0 ? (
         <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">Hozircha xabarlar yo'q.</p>
@@ -1836,7 +1832,7 @@ export function ArtisanReviewsAndAnalyticsPage({ mode }: { mode: 'reviews' | 'an
       breadcrumb={`Ustaxona / ${mode === 'reviews' ? 'Sharhlar' : mode === 'analytics' ? 'Tahlillar' : 'Daromadlar'}`}
       navItems={ARTISAN_NAV}
     >
-      <SeoHead title="Ustaxona tahlillari" noIndex />
+      <SeoHead title="Ustaxona tahlillari" />
       {mode === 'reviews' && (
         <div className="space-y-4">
           <h1 className="font-display text-3xl font-semibold">Xaridorlar sharhlari ({reviews.length})</h1>

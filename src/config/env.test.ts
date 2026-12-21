@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_APP_URL, validateClientEnv } from './env';
+import { validateClientEnv } from './env';
 
 function makeFakeJwt(payload: Record<string, unknown>): string {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
@@ -27,19 +27,6 @@ test('validateClientEnv accepts valid production configuration', () => {
   assert.equal(cfg.errors.length, 0);
   assert.equal(cfg.warnings.length, 0);
   assert.equal(cfg.appUrl, 'https://hunarim.uz');
-  assert.equal(cfg.resolvedAppUrl, 'https://hunarim.uz');
-});
-
-test('validateClientEnv falls back resolvedAppUrl to DEFAULT_APP_URL when VITE_APP_URL is unset', () => {
-  const cfg = validateClientEnv(
-    {
-      VITE_SUPABASE_URL: 'https://hunarimuzprod.supabase.co',
-      VITE_SUPABASE_ANON_KEY: VALID_ANON_JWT,
-    },
-    { isProduction: true }
-  );
-  assert.equal(cfg.appUrl, '');
-  assert.equal(cfg.resolvedAppUrl, DEFAULT_APP_URL);
 });
 
 test('validateClientEnv fails fast in strict production mode with non-leaking error names', () => {

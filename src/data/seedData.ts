@@ -18,19 +18,12 @@ import type {
   SupportTicket,
 } from '../types/marketplace';
 
-import heroAtelierImage from '../assets/images/hero_uzbek_craft_atelier_1797474856693.jpg';
-import imgRishtonCeramic from '../assets/images/product_rishton_ceramic_1797474856479.jpg';
-import imgMargilanIkat from '../assets/images/product_margilan_ikat_1797474857491.jpg';
-import imgBuxoroSuzani from '../assets/images/product_buxoro_suzani_1797474857446.jpg';
-import imgChustPichoq from '../assets/images/product_chust_pichoq_1797474858038.jpg';
-import imgArtisanPortrait from '../assets/images/artisan_portrait_master_1797474858534.jpg';
-
-export const HERO_ATELIER_IMAGE = heroAtelierImage;
-export const IMG_RISHTON_CERAMIC = imgRishtonCeramic;
-export const IMG_MARGILAN_IKAT = imgMargilanIkat;
-export const IMG_BUXORO_SUZANI = imgBuxoroSuzani;
-export const IMG_CHUST_PICHOQ = imgChustPichoq;
-export const IMG_ARTISAN_PORTRAIT = imgArtisanPortrait;
+export const HERO_ATELIER_IMAGE = '/src/assets/images/hero_uzbek_craft_atelier_1797474856693.jpg';
+export const IMG_RISHTON_CERAMIC = '/src/assets/images/product_rishton_ceramic_1797474856479.jpg';
+export const IMG_MARGILAN_IKAT = '/src/assets/images/product_margilan_ikat_1797474857491.jpg';
+export const IMG_BUXORO_SUZANI = '/src/assets/images/product_buxoro_suzani_1797474857446.jpg';
+export const IMG_CHUST_PICHOQ = '/src/assets/images/product_chust_pichoq_1797474858038.jpg';
+export const IMG_ARTISAN_PORTRAIT = '/src/assets/images/artisan_portrait_master_1797474858534.jpg';
 
 export interface MarketplaceSeedState {
   profiles: Profile[];

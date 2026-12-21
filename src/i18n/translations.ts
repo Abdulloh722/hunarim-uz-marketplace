@@ -33,7 +33,6 @@ const uz = {
     error: 'Xatolik yuz berdi',
     save: 'Saqlash',
     cancel: 'Bekor qilish',
-    delete: "O'chirish",
     view: "Ko'rish",
     networkErrorTitle: "Ma'lumotlarni yuklab bo'lmadi",
     networkErrorMessage: "Internet aloqasi sekin yoki vaqtincha uzilgan bo'lishi mumkin. Qayta urinib ko'ring.",
@@ -79,7 +78,6 @@ const uz = {
     howItWorks: 'Qanday ishlaydi',
     sellerGuide: "Hunarmandlar uchun qo'llanma",
     buyerGuide: "Xaridorlar uchun qo'llanma",
-    shipping: 'Yetkazib berish va qaytarish',
     faq: "Ko'p beriladigan savollar",
     companyHeading: 'Kompaniya va yordam',
     about: 'Biz haqimizda',
@@ -92,11 +90,6 @@ const uz = {
     tagline: "Toshkent, O'zbekiston · Asl qo'l mehnati savdo maydoni",
   },
   home: {
-    seoTitle: "Hunarim.uz — O'zbekiston qo'l mehnati mahsulotlari savdo maydoni",
-    seoDescription:
-      "Rishton kulolchiligi, Marg'ilon ipak matolari, Buxoro so'zanasi va Chust pichoqlari — to'g'ridan-to'g'ri o'zbek ustalaridan xarid qiling.",
-    heroImageAlt:
-      "An'anaviy o'zbek hunarmandlik ustaxonasi: ko'k Rishton sopol laganlari, naqshli yog'och qutichalar, qo'lda to'qilgan adras matolari va yog'och to'quv dastgohi",
     badge: "O'zbekiston hunarmandlari savdo maydoni · {{count}} ta ustaxona",
     heroTitle: "O'zbekiston ustalarining asl qo'l mehnati — to'g'ridan-to'g'ri ustaxonadan",
     subhead:
@@ -128,19 +121,6 @@ const uz = {
     experienceRating: '{{years}} yillik tajriba · Reyting {{rating}}',
   },
   catalog: {
-    seoTitleFeatured: 'Tanlangan mahsulotlar',
-    seoTitleAll: "Barcha qo'l mehnati mahsulotlari",
-    seoDescription:
-      "O'zbekiston hunarmandlarining asl buyumlarini hudud, narx va yo'nalish bo'yicha saralang.",
-    seoTitleSearch: 'Qidiruv natijalari',
-    categoriesSeoTitle: 'Barcha kategoriyalar',
-    categoriesSeoDescription:
-      "Kulolchilik, ipak va adras, kashtachilik, pichoqchilik, yog'och o'ymakorligi va miskarlik.",
-    artisansSeoTitle: 'Hunarmandlar katalogi',
-    artisansSeoDescription:
-      "O'zbekistonning turli viloyatlaridagi mohir ustalar va ularning rasmiy do'konlari.",
-    artisanAvatarAlt: '{{name}} — {{specialty}} ustasi portreti ({{region}})',
-    shopAvatarAlt: '{{shopName}} — usta {{name}} ({{specialty}}, {{region}})',
     titleFeatured: "Tanlangan qo'l mehnati kolleksiyasi",
     titleAll: "Qo'l mehnati mahsulotlari katalogi",
     foundPrefix: 'Jami',
@@ -165,8 +145,6 @@ const uz = {
   product: {
     craftFallback: 'Hunarmandchilik',
     masterLabel: 'Usta',
-    imageAlt: "{{name}} — {{category}}, qo'l mehnati ({{region}})",
-    galleryThumbAlt: "{{name}} — {{index}}/{{total}}-ko'rinish",
     inStock: 'Mavjud ({{count}} dona)',
     outOfStock: 'Tugagan',
     madeToOrder: 'Buyurtma asosida tayyorlanadi',
@@ -391,7 +369,6 @@ const en: TranslationSchema = {
     error: 'Something went wrong',
     save: 'Save',
     cancel: 'Cancel',
-    delete: 'Clear',
     view: 'View',
     networkErrorTitle: 'Could not load data',
     networkErrorMessage: 'Your connection may be slow or temporarily interrupted. Please try again.',
@@ -437,7 +414,6 @@ const en: TranslationSchema = {
     howItWorks: 'How it works',
     sellerGuide: 'Seller guide',
     buyerGuide: 'Buyer guide',
-    shipping: 'Shipping & returns',
     faq: 'FAQ',
     companyHeading: 'Company & support',
     about: 'About us',
@@ -450,11 +426,6 @@ const en: TranslationSchema = {
     tagline: 'Tashkent, Uzbekistan · Authentic handmade marketplace',
   },
   home: {
-    seoTitle: 'Hunarim.uz — Authentic Uzbek Handmade Craft Marketplace',
-    seoDescription:
-      'Shop Rishton ceramics, Margilan handwoven silk and adras, Bukhara suzani embroidery, and Chust knives straight from verified Uzbek artisans.',
-    heroImageAlt:
-      'Traditional Uzbek craft workshop featuring blue Rishton ceramic platters, carved wooden boxes, handwoven adras silk textiles, and a wooden loom',
     badge: 'Uzbekistan artisan marketplace · {{count}} workshops',
     heroTitle: 'Authentic Uzbek craftsmanship — straight from the workshop',
     subhead:
@@ -486,18 +457,6 @@ const en: TranslationSchema = {
     experienceRating: '{{years}} yrs experience · Rating {{rating}}',
   },
   catalog: {
-    seoTitleFeatured: 'Featured handmade items',
-    seoTitleAll: 'All handmade products',
-    seoDescription: 'Filter authentic Uzbek craft items by region, price, and craft category.',
-    seoTitleSearch: 'Search results',
-    categoriesSeoTitle: 'Craft categories',
-    categoriesSeoDescription:
-      'Ceramics, silk & adras, suzani embroidery, forged knives, woodcarving, and copperware.',
-    artisansSeoTitle: 'Artisans directory',
-    artisansSeoDescription:
-      'Verified craft masters and official artisan workshops across Uzbekistan.',
-    artisanAvatarAlt: 'Portrait of artisan {{name}}, {{specialty}} master in {{region}}',
-    shopAvatarAlt: '{{shopName}} — workshop of {{name}} ({{specialty}}, {{region}})',
     titleFeatured: 'Featured handmade collection',
     titleAll: 'Handmade products catalog',
     foundPrefix: 'Total',
@@ -522,8 +481,6 @@ const en: TranslationSchema = {
   product: {
     craftFallback: 'Handmade craft',
     masterLabel: 'Master',
-    imageAlt: '{{name}} — handmade {{category}} from {{region}}',
-    galleryThumbAlt: '{{name}} — view {{index}} of {{total}}',
     inStock: 'In stock ({{count}} pcs)',
     outOfStock: 'Out of stock',
     madeToOrder: 'Made to order',
@@ -746,7 +703,6 @@ const ru: TranslationSchema = {
     error: 'Произошла ошибка',
     save: 'Сохранить',
     cancel: 'Отмена',
-    delete: 'Очистить',
     view: 'Смотреть',
     networkErrorTitle: 'Не удалось загрузить данные',
     networkErrorMessage: 'Соединение медленное или временно прервано. Попробуйте еще раз.',
@@ -792,7 +748,6 @@ const ru: TranslationSchema = {
     howItWorks: 'Как это работает',
     sellerGuide: 'Гид для мастеров',
     buyerGuide: 'Гид для покупателей',
-    shipping: 'Доставка и возврат',
     faq: 'Частые вопросы',
     companyHeading: 'Компания и помощь',
     about: 'О нас',
@@ -805,11 +760,6 @@ const ru: TranslationSchema = {
     tagline: 'Ташкент, Узбекистан · Площадка подлинной ручной работы',
   },
   home: {
-    seoTitle: 'Hunarim.uz — Маркетплейс подлинной ручной работы мастеров Узбекистана',
-    seoDescription:
-      'Риштанская керамика, маргиланский адрас, бухарское сюзане и чустские ножи напрямую от проверенных мастеров Узбекистана.',
-    heroImageAlt:
-      'Традиционная узбекская ремесленная мастерская: синие риштанские керамические ляганы, резные деревянные шкатулки, ткани адрас ручного ткачества и ткацкий станок',
     badge: 'Площадка мастеров Узбекистана · {{count}} мастерских',
     heroTitle: 'Подлинное ремесло мастеров Узбекистана — прямо из мастерской',
     subhead:
@@ -841,18 +791,6 @@ const ru: TranslationSchema = {
     experienceRating: '{{years}} лет опыта · Рейтинг {{rating}}',
   },
   catalog: {
-    seoTitleFeatured: 'Избранные изделия ручной работы',
-    seoTitleAll: 'Все изделия ручной работы',
-    seoDescription: 'Отбирайте подлинные изделия мастеров Узбекистана по региону, цене и категории.',
-    seoTitleSearch: 'Результаты поиска',
-    categoriesSeoTitle: 'Категории ремёсел',
-    categoriesSeoDescription:
-      'Керамика, шёлк и адрас, вышивка сюзане, кованые ножи, резьба по дереву и чеканка по меди.',
-    artisansSeoTitle: 'Каталог мастеров',
-    artisansSeoDescription:
-      'Проверенные ремесленники и официальные мастерские из разных регионов Узбекистана.',
-    artisanAvatarAlt: 'Портрет мастера {{name}} — {{specialty}} ({{region}})',
-    shopAvatarAlt: '{{shopName}} — мастерская {{name}} ({{specialty}}, {{region}})',
     titleFeatured: 'Избранная коллекция ручной работы',
     titleAll: 'Каталог изделий ручной работы',
     foundPrefix: 'Всего найдено',
@@ -877,8 +815,6 @@ const ru: TranslationSchema = {
   product: {
     craftFallback: 'Ручная работа',
     masterLabel: 'Мастер',
-    imageAlt: '{{name}} — {{category}} ручной работы ({{region}})',
-    galleryThumbAlt: '{{name}} — ракурс {{index}} из {{total}}',
     inStock: 'В наличии ({{count}} шт.)',
     outOfStock: 'Нет в наличии',
     madeToOrder: 'Изготавливается на заказ',

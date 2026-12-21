@@ -1,21 +1,9 @@
 User-agent: *
 Allow: /
-Allow: /artisans
-Disallow: /api/
-Disallow: /account
-Disallow: /artisan$
+Disallow: /account/
 Disallow: /artisan/
-Disallow: /dashboard
-Disallow: /admin
-Disallow: /auth/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
-Disallow: /reset-password
-Disallow: /verify-email
-Disallow: /cart
+Disallow: /admin/
 Disallow: /checkout
-Disallow: /search
-Disallow: /404
+Disallow: /auth/
 
 Sitemap: https://hunarim.uz/sitemap.xml

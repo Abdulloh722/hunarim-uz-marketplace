@@ -47,7 +47,7 @@ export function CustomerOverviewPage() {
       navItems={CUSTOMER_NAV}
       primaryAction={{ label: 'Xaridni davom ettirish', to: '/products' }}
     >
-      <SeoHead title="Xaridor kabineti" noIndex />
+      <SeoHead title="Xaridor kabineti" />
       <div className="space-y-8">
         <div>
           <h1 className="font-display text-3xl font-semibold">Xush kelibsiz, {user.fullName}</h1>
@@ -114,7 +114,7 @@ export function CustomerOrdersPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Buyurtmalarim" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Buyurtmalarim" noIndex />
+      <SeoHead title="Buyurtmalarim" />
       <h1 className="font-display text-3xl font-semibold mb-6">Buyurtmalarim</h1>
       <div className="space-y-4">
         {orders.length === 0 ? (
@@ -185,7 +185,7 @@ export function CustomerOrderDetailPage() {
       breadcrumb={`Kabinet / Buyurtmalar / ${order.orderNumber}`}
       navItems={CUSTOMER_NAV}
     >
-      <SeoHead title={`Buyurtma ${order.orderNumber}`} noIndex />
+      <SeoHead title={`Buyurtma ${order.orderNumber}`} />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -274,7 +274,7 @@ export function CustomerFavoritesPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Saralanganlar" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Saralangan mahsulotlar" noIndex />
+      <SeoHead title="Saralangan mahsulotlar" />
       <h1 className="font-display text-3xl font-semibold mb-6">Saralangan mahsulotlar ({favProducts.length})</h1>
       {favProducts.length === 0 ? (
         <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">Saralangan mahsulotlar yo'q.</p>
@@ -320,7 +320,7 @@ export function CustomerAddressesPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Manzillar" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Yetkazib berish manzillari" noIndex />
+      <SeoHead title="Yetkazib berish manzillari" />
       <h1 className="font-display text-3xl font-semibold mb-6">Yetkazib berish manzillari</h1>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-6 space-y-4">
@@ -396,7 +396,7 @@ export function CustomerMessagesPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Xabarlar" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Ustalar bilan xabarlar" noIndex />
+      <SeoHead title="Ustalar bilan xabarlar" />
       <h1 className="font-display text-3xl font-semibold mb-6">Xabarlar</h1>
       {convs.length === 0 ? (
         <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">Hozircha yozishmalar yo'q.</p>
@@ -462,7 +462,7 @@ export function CustomerNotificationsPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Bildirishnomalar" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Bildirishnomalar" noIndex />
+      <SeoHead title="Bildirishnomalar" />
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-display text-3xl font-semibold">Bildirishnomalar</h1>
         <button
@@ -505,7 +505,7 @@ export function CustomerReviewsPage() {
 
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Sharhlarim" navItems={CUSTOMER_NAV}>
-      <SeoHead title="Sharhlarim" noIndex />
+      <SeoHead title="Sharhlarim" />
       <h1 className="font-display text-3xl font-semibold mb-6">Mening sharhlarim ({reviews.length})</h1>
       <div className="space-y-4">
         {reviews.map((r) => {
@@ -547,7 +547,7 @@ export function CustomerProfileAndSettingsPage({ section }: { section: 'profile'
       breadcrumb={`Kabinet / ${section === 'profile' ? 'Profil' : section === 'settings' ? 'Sozlamalar' : 'Xavfsizlik'}`}
       navItems={CUSTOMER_NAV}
     >
-      <SeoHead title="Profil va sozlamalar" noIndex />
+      <SeoHead title="Profil va sozlamalar" />
       <h1 className="font-display text-3xl font-semibold mb-6">
         {section === 'profile' ? 'Shaxsiy profil' : section === 'settings' ? 'Hisob sozlamalari' : 'Xavfsizlik'}
       </h1>

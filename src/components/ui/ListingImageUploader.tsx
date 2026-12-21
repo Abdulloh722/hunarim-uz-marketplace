@@ -160,7 +160,7 @@ export function ListingImageUploader({
               <div className="aspect-square bg-[#f3f2ee] dark:bg-[#1e222a]">
                 <CraftImage
                   src={src}
-                  alt={`Yuklangan mahsulot rasmi (${idx + 1}/${images.length})`}
+                  alt={`Yuklangan rasm ${idx + 1}`}
                   className="h-full w-full object-cover"
                 />
               </div>

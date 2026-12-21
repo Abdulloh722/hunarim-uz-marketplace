@@ -64,11 +64,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <Link to={`/products/${product.slug}`} className="block w-full h-full">
           <CraftImage
             src={product.images[0]}
-            alt={t('product.imageAlt', {
-              name: product.name,
-              category: category?.name ?? t('product.craftFallback'),
-              region: product.region,
-            })}
+            alt={product.name}
             fallbackLabel={product.name}
             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           />

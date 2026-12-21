@@ -259,7 +259,6 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <li><Link to="/how-it-works" className="hover:text-[#14171d] dark:hover:text-[#f4f4f0]">{t('footer.howItWorks')}</Link></li>
               <li><Link to="/seller-guide" className="hover:text-[#14171d] dark:hover:text-[#f4f4f0]">{t('footer.sellerGuide')}</Link></li>
               <li><Link to="/buyer-guide" className="hover:text-[#14171d] dark:hover:text-[#f4f4f0]">{t('footer.buyerGuide')}</Link></li>
-              <li><Link to="/shipping" className="hover:text-[#14171d] dark:hover:text-[#f4f4f0]">{t('footer.shipping')}</Link></li>
               <li><Link to="/faq" className="hover:text-[#14171d] dark:hover:text-[#f4f4f0]">{t('footer.faq')}</Link></li>
             </ul>
           </div>

@@ -28,9 +28,3 @@ npm run ci
 - **`main` branch** -> Vercel avtomatik **Production Deployment** (`https://hunarim.uz`) qiladi.
 - **Build sozlamalari** (`vercel.json`): Build Command `npm run build`, Output Directory `dist`.
 - **Environment Variables** (Vercel -> Settings -> Environment Variables): `VITE_SUPABASE_PROJECT_NAME`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL` (ixtiyoriy: `VITE_SENTRY_DSN`, `VITE_STRICT_ENV="true"`).
-
-## 4. Media va tasvir optimallashtirish tavsiyalari
-- **Statik aktivlar (`src/assets/images/`):** Hozirgi JPG fayllar progressiv web siqish (quality 84) bilan optimallashtirilgan va `src/data/seedData.ts` orqali Vite statik importi bilan hashlangan `/assets/` papkasiga yig'iladi (`vercel.json` orqali `Cache-Control: public, max-age=31536000, immutable`).
-- **Keyingi bosqich (WebP / AVIF & Responsive):** Ishlab chiqarish trafigi oshganda, mahsulot suratlari va hero fonini WebP/AVIF formatlariga (`cwebp -q 82` yoki `vite-plugin-image-optimizer` / `sharp`) o'tkazish hamda `<picture>` + `srcset` (640w, 960w, 1280w) qo'shish orqali mobil yuklanish hajmini yana 25–40% ga kamaytirish tavsiya etiladi.
-- **Foydalanuvchi yuklamalari (`ListingImageUploader.tsx`):** Hunarmandlar yuklaydigan suratlar (5 MB gacha) uchun Supabase Image Transformations (`/render/image/public/...`) yoki brauzer ichidagi Canvas siqish (maks. 1600px kenglik, WebP/JPEG q=0.84) qo'llash tavsiya etiladi.
-- **Favicon va OpenGraph:** `public/favicon.ico` (16/32/48px multi-res), `public/favicon-32x32.png`, `public/apple-touch-icon.png` (180x180) va `public/og-image.jpg` (1200x630) tayyorlangan; keraksiz AI Studio skrinshotlari va dublikat root `favicon.ico` olib tashlangan.

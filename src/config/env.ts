@@ -1,11 +1,8 @@
-export const DEFAULT_APP_URL = 'https://hunarim.uz';
-
 export interface ClientEnvConfig {
   supabaseUrl: string;
   supabaseAnonKey: string;
   supabaseProjectName: string;
   appUrl: string;
-  resolvedAppUrl: string;
   sentryDsn: string;
   isProduction: boolean;
   isSupabaseConfigured: boolean;
@@ -39,23 +36,6 @@ function readTrimmed(raw: RawClientEnv, key: string): string {
 function isPlaceholder(value: string): boolean {
   const upper = value.toUpperCase();
   return PLACEHOLDER_PATTERNS.some((pattern) => upper.includes(pattern));
-}
-
-export function normalizeAppUrl(raw?: string): string {
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || isPlaceholder(trimmed)) {
-    return DEFAULT_APP_URL;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return DEFAULT_APP_URL;
-    }
-    const cleanPath = parsed.pathname.replace(/\/+$/, '');
-    return cleanPath && cleanPath !== '/' ? `${parsed.origin}${cleanPath}` : parsed.origin;
-  } catch {
-    return DEFAULT_APP_URL;
-  }
 }
 
 function isLocalhostUrl(parsed: URL): boolean {
@@ -196,17 +176,12 @@ export function validateClientEnv(
     supabaseAnonKey: isSupabaseConfigured ? supabaseAnonKey : '',
     supabaseProjectName,
     appUrl,
-    resolvedAppUrl: normalizeAppUrl(appUrlErr ? '' : appUrl),
     sentryDsn,
     isProduction,
     isSupabaseConfigured,
     errors,
     warnings,
   };
-}
-
-export function getAppBaseUrl(): string {
-  return clientEnv.resolvedAppUrl;
 }
 
 function readViteMetaEnv(): RawClientEnv {

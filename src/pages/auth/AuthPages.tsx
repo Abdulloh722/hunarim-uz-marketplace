@@ -89,7 +89,7 @@ export function LoginPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Tizimga kirish" canonicalPath="/login" noIndex />
+      <SeoHead title="Tizimga kirish" canonicalPath="/login" />
       <div className="max-w-[460px] mx-auto px-4 py-12">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-6">
           <div>
@@ -257,7 +257,7 @@ export function RegisterPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Ro'yxatdan o'tish" canonicalPath="/register" noIndex />
+      <SeoHead title="Ro'yxatdan o'tish" canonicalPath="/register" />
       <div className="max-w-[520px] mx-auto px-4 py-12">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-6">
           <div>
@@ -414,7 +414,7 @@ export function ForgotPasswordPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Parolni tiklash" noIndex />
+      <SeoHead title="Parolni tiklash" />
       <div className="max-w-[460px] mx-auto px-4 py-12">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-3xl font-semibold">Parolni tiklash</h1>
@@ -473,7 +473,7 @@ export function ResetPasswordPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Yangi parol o'rnatish" noIndex />
+      <SeoHead title="Yangi parol o'rnatish" />
       <div className="max-w-[460px] mx-auto px-4 py-12">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-3xl font-semibold">Yangi parol o'rnatish</h1>
@@ -518,7 +518,7 @@ export function VerifyEmailPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Hisobni tasdiqlash" canonicalPath="/verify-email" noIndex />
+      <SeoHead title="Hisobni tasdiqlash" canonicalPath="/verify-email" />
       <div className="max-w-[500px] mx-auto px-4 py-12">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36]">
           <OtpVerificationPanel
@@ -571,7 +571,6 @@ export function AuthCallbackPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Sessiya tasdiqlandi" noIndex />
       <div className="max-w-[480px] mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="font-display text-3xl font-semibold">Sessiya tasdiqlandi</h1>
         <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">

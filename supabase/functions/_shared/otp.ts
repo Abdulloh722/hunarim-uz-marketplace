@@ -364,6 +364,13 @@ export function createSmtpEmailAdapter(
   getEnv: OtpEnvReader,
   fetchFn: OtpFetchLike = fetch
 ): OtpDeliveryAdapter {
+  const resendApiKey = (getEnv('RESEND_API_KEY') ?? '').trim();
+  const mailFrom = (
+    getEnv('MAIL_FROM') ??
+    getEnv('SMTP_FROM') ??
+    'Hunarim.uz <onboarding@resend.dev>'
+  ).trim();
+
   const smtpHost = (getEnv('SMTP_HOST') ?? '').trim();
   const smtpUser = (getEnv('SMTP_USER') ?? '').trim();
   const smtpPass = (getEnv('SMTP_PASS') ?? '').trim();
@@ -371,14 +378,64 @@ export function createSmtpEmailAdapter(
   const smtpHttpEndpoint = (getEnv('SMTP_HTTP_ENDPOINT') ?? '').trim();
   const smtpHttpApiKey = (getEnv('SMTP_HTTP_API_KEY') ?? '').trim();
 
+  const hasResend = Boolean(resendApiKey);
   const hasHttpRelay = Boolean(smtpHttpEndpoint && smtpHttpApiKey);
   const hasSmtpCreds = Boolean(smtpHost && smtpUser && smtpPass);
 
   return {
     channel: 'email',
-    providerName: hasHttpRelay ? 'smtp_http_relay' : 'smtp',
-    isConfigured: () => hasHttpRelay || hasSmtpCreds,
+    providerName: hasResend ? 'resend' : hasHttpRelay ? 'smtp_http_relay' : 'smtp',
+    isConfigured: () => hasResend || hasHttpRelay || hasSmtpCreds,
     async send(request: OtpDeliveryRequest): Promise<OtpDeliveryResult> {
+      const msg = buildOtpMessage(request);
+
+      if (hasResend) {
+        try {
+          const res = await fetchFn('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: mailFrom,
+              to: [request.destination],
+              subject: msg.subject,
+              text: msg.text,
+              html: `<p>${msg.text}</p>`,
+            }),
+          });
+
+          if (!res.ok) {
+            return {
+              ok: false,
+              provider: 'resend',
+              mode: 'live',
+              httpStatus: 502,
+              code: 'EMAIL_DELIVERY_FAILED',
+              error: `Failed to send verification email via Resend (${res.status}).`,
+            };
+          }
+
+          return {
+            ok: true,
+            provider: 'resend',
+            mode: 'live',
+            httpStatus: 200,
+            code: 'SENT',
+          };
+        } catch {
+          return {
+            ok: false,
+            provider: 'resend',
+            mode: 'live',
+            httpStatus: 502,
+            code: 'EMAIL_DELIVERY_FAILED',
+            error: 'Resend email provider is currently unreachable.',
+          };
+        }
+      }
+
       if (!hasHttpRelay && !hasSmtpCreds) {
         return {
           ok: false,
@@ -386,13 +443,12 @@ export function createSmtpEmailAdapter(
           mode: 'unconfigured',
           httpStatus: 503,
           code: 'EMAIL_PROVIDER_NOT_CONFIGURED',
-          error: 'Email SMTP provider is not configured yet.',
+          error: 'Email provider is not configured yet.',
         };
       }
 
       if (hasHttpRelay) {
         try {
-          const msg = buildOtpMessage(request);
           const res = await fetchFn(smtpHttpEndpoint, {
             method: 'POST',
             headers: {
@@ -442,7 +498,7 @@ export function createSmtpEmailAdapter(
         mode: 'unconfigured',
         httpStatus: 503,
         code: 'EMAIL_RELAY_REQUIRED',
-        error: 'Configure SMTP_HTTP_ENDPOINT and SMTP_HTTP_API_KEY for Edge Function email dispatch.',
+        error: 'Configure RESEND_API_KEY or SMTP_HTTP_ENDPOINT for Edge Function email dispatch.',
       };
     },
   };

@@ -9,19 +9,17 @@ import {
 import { ProductCard } from '../../components/ui/ProductCard';
 import { SeoHead } from '../../components/ui/SeoHead';
 import { StatusLabel } from '../../components/ui/StatusLabel';
-import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { ProductsPage } from './ProductsPage';
 
 export function CategoriesPage() {
-  const { t } = useLanguage();
   const { data } = useMarketplace();
 
   return (
     <PublicLayout>
       <SeoHead
-        title={t('catalog.categoriesSeoTitle')}
-        description={t('catalog.categoriesSeoDescription')}
+        title="Barcha kategoriyalar"
+        description="Kulolchilik, ipak va adras, kashtachilik, pichoqchilik, yog'och o'ymakorligi va miskarlik."
         canonicalPath="/categories"
       />
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
@@ -67,18 +65,17 @@ export function FeaturedPage() {
 
 export function SearchPage() {
   const [params] = useSearchParams();
-  return <ProductsPage initialQuery={params.get('q') ?? ''} isSearchPage />;
+  return <ProductsPage initialQuery={params.get('q') ?? ''} />;
 }
 
 export function ArtisansPage() {
-  const { t } = useLanguage();
   const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
 
   return (
     <PublicLayout>
       <SeoHead
-        title={t('catalog.artisansSeoTitle')}
-        description={t('catalog.artisansSeoDescription')}
+        title="Hunarmandlar katalogi"
+        description="O'zbekistonning turli viloyatlaridagi mohir ustalar va ularning rasmiy do'konlari."
         canonicalPath="/artisans"
       />
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
@@ -116,11 +113,7 @@ export function ArtisansPage() {
                   <div className="w-16 h-16 rounded-md overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] shrink-0">
                     <CraftImage
                       src={artisan.avatarUrl}
-                      alt={t('catalog.artisanAvatarAlt', {
-                        name: artisan.fullName,
-                        specialty: artisan.craftSpecialty,
-                        region: artisan.region,
-                      })}
+                      alt={artisan.fullName}
                       fallbackLabel={artisan.fullName}
                       className="w-full h-full object-cover"
                     />
@@ -154,7 +147,6 @@ export function ArtisansPage() {
 
 export function ArtisanShopPage() {
   const { username } = useParams();
-  const { t } = useLanguage();
   const { data, catalogSyncing } = useMarketplace();
   const artisan = data.artisans.find((a) => a.username === username);
   const shop = artisan ? data.shops.find((s) => s.artisanId === artisan.id) : undefined;
@@ -170,7 +162,6 @@ export function ArtisanShopPage() {
   if (!artisan) {
     return (
       <PublicLayout>
-        <SeoHead title="Ustaxona topilmadi" noIndex />
         <div className="max-w-[900px] mx-auto px-4 py-16 text-center">
           <h1 className="font-display text-3xl font-semibold">Ustaxona topilmadi</h1>
           <Link to="/artisans" className="inline-block mt-4 text-sm text-[#1d4e89] hover:underline">
@@ -186,12 +177,6 @@ export function ArtisanShopPage() {
   const deliveryPolicy = shop?.deliveryPolicy || "O'zbekiston bo'ylab kuryer yoki pochta orqali yetkazib beriladi";
   const returnPolicy = shop?.returnPolicy || "Shikastlangan holda yetkazilsa 7 kun ichida qaytarish mumkin";
   const products = data.products.filter((p) => p.artisanId === artisan.id && p.status === 'published');
-  const avatarAlt = t('catalog.shopAvatarAlt', {
-    shopName,
-    name: artisan.fullName,
-    specialty: artisan.craftSpecialty,
-    region: artisan.region,
-  });
 
   return (
     <PublicLayout>
@@ -199,8 +184,6 @@ export function ArtisanShopPage() {
         title={`${shopName} — ${artisan.fullName}`}
         description={shopDescription}
         canonicalPath={`/artisans/${artisan.username}`}
-        image={artisan.avatarUrl || shop?.bannerUrl}
-        imageAlt={avatarAlt}
       />
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10 space-y-10">
         <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -208,7 +191,7 @@ export function ArtisanShopPage() {
             <div className="w-24 h-24 rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] shrink-0">
               <CraftImage
                 src={artisan.avatarUrl}
-                alt={avatarAlt}
+                alt={artisan.fullName}
                 fallbackLabel={artisan.fullName}
                 className="w-full h-full object-cover"
               />

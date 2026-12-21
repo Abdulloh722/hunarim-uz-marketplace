@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { infoPagesContent } from './infoPagesContent';
 import {
   DEFAULT_LANGUAGE,
   getLocalizedOrderStatus,
@@ -73,29 +72,4 @@ test('localized status helpers map every status across uz, en, and ru', () => {
   assert.equal(getLocalizedVerificationStatus('ru', 'approved'), 'Подтверждён');
   assert.equal(getLocalizedPaymentMethod('en', 'cash_on_delivery'), 'Cash on delivery');
   assert.equal(getLocalizedPaymentStatus('ru', 'paid'), 'Оплачен');
-});
-
-test('infoPagesContent has structural parity, non-placeholder legal/shipping/artisan FAQ copy, and pre-launch legal notice in UZ/EN/RU', () => {
-  const forbiddenPlaceholder = /\b(lorem ipsum|todo|tbd|replace_me|coming soon)\b/i;
-
-  for (const lang of ['uz', 'en', 'ru'] as const) {
-    const content = infoPagesContent[lang];
-    assert.ok(content.terms.sections.length >= 6, `${lang} terms sections`);
-    assert.ok(content.privacy.sections.length >= 5, `${lang} privacy sections`);
-    assert.ok(content.shippingReturns.methods.length >= 3, `${lang} shipping methods`);
-    assert.ok(content.shippingReturns.sections.length >= 4, `${lang} shipping sections`);
-    assert.ok(content.faq.buyerItems.length >= 4, `${lang} buyer FAQ items`);
-    assert.ok(content.faq.artisanItems.length >= 5, `${lang} artisan FAQ items`);
-    assert.ok(content.common.preLaunchEntityNote.length > 40, `${lang} pre-launch legal entity notice`);
-
-    const serialized = JSON.stringify(content);
-    assert.equal(forbiddenPlaceholder.test(serialized), false, `${lang} contains placeholder text`);
-  }
-
-  assert.equal(infoPagesContent.en.terms.sections.length, infoPagesContent.uz.terms.sections.length);
-  assert.equal(infoPagesContent.ru.terms.sections.length, infoPagesContent.uz.terms.sections.length);
-  assert.equal(infoPagesContent.en.privacy.sections.length, infoPagesContent.uz.privacy.sections.length);
-  assert.equal(infoPagesContent.ru.privacy.sections.length, infoPagesContent.uz.privacy.sections.length);
-  assert.equal(infoPagesContent.en.faq.artisanItems.length, infoPagesContent.uz.faq.artisanItems.length);
-  assert.equal(infoPagesContent.ru.faq.artisanItems.length, infoPagesContent.uz.faq.artisanItems.length);
 });

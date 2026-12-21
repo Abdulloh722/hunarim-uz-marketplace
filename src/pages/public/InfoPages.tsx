@@ -1,48 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicLayout } from '../../components/layout/PublicLayout';
 import { SeoHead } from '../../components/ui/SeoHead';
 import { useAuth } from '../../context/AuthContext';
-import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
-import { infoPagesContent, type InfoArticleSection } from '../../i18n/infoPagesContent';
 import { marketplaceService } from '../../services/marketplaceService';
 import type { ReportItem } from '../../types/marketplace';
 
-interface InfoShellProps {
-  title: string;
-  subtitle: string;
-  canonicalPath?: string;
-  noIndex?: boolean;
-  structuredData?: Record<string, unknown>;
-  children: React.ReactNode;
-}
-
-function InfoShell({
-  title,
-  subtitle,
-  canonicalPath,
-  noIndex = false,
-  structuredData,
-  children,
-}: InfoShellProps) {
+function InfoShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
     <PublicLayout>
-      <SeoHead
-        title={title}
-        description={subtitle}
-        canonicalPath={canonicalPath}
-        noIndex={noIndex}
-        structuredData={structuredData}
-      />
-      <div className="max-w-[920px] mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <SeoHead title={title} description={subtitle} />
+      <div className="max-w-[900px] mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#14171d] dark:text-[#f4f4f0]">
-            {title}
-          </h1>
-          <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-2 leading-relaxed">{subtitle}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold">{title}</h1>
+          <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-2">{subtitle}</p>
         </div>
-        <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-6 text-sm leading-relaxed text-[#14171d] dark:text-[#f4f4f0]">
+        <div className="p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-5 text-sm leading-relaxed">
           {children}
         </div>
       </div>
@@ -50,288 +24,109 @@ function InfoShell({
   );
 }
 
-function ArticleSectionList({ sections }: { sections: InfoArticleSection[] }) {
-  return (
-    <div className="space-y-6">
-      {sections.map((section) => (
-        <section key={section.heading} className="space-y-2.5">
-          <h2 className="text-base font-semibold text-[#14171d] dark:text-[#f4f4f0]">
-            {section.heading}
-          </h2>
-          {section.paragraphs.map((p, idx) => (
-            <p key={idx} className="text-[#525866] dark:text-[#a1a7b3]">
-              {p}
-            </p>
-          ))}
-          {section.bullets && section.bullets.length > 0 && (
-            <ul className="list-disc pl-5 space-y-1.5 text-[#525866] dark:text-[#a1a7b3]">
-              {section.bullets.map((b, idx) => (
-                <li key={idx}>{b}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-      ))}
-    </div>
-  );
-}
-
-function PreLaunchEntityBox() {
-  const { language } = useLanguage();
-  const c = infoPagesContent[language].common;
-
-  return (
-    <aside className="p-4 sm:p-5 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36] space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-[#1d4e89] dark:text-[#7db3f5]">
-          {c.preLaunchEntityTitle}
-        </h2>
-        <span className="text-xs text-[#525866] dark:text-[#a1a7b3]">
-          {c.lastUpdatedLabel}: {c.lastUpdatedDate}
-        </span>
-      </div>
-      <p className="text-xs text-[#525866] dark:text-[#a1a7b3] leading-relaxed">
-        {c.preLaunchEntityNote}
-      </p>
-      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#e4e2da] dark:border-[#272c36] text-xs">
-        {c.preLaunchFields.map((field) => (
-          <div key={field.label}>
-            <dt className="text-[#525866] dark:text-[#a1a7b3]">{field.label}</dt>
-            <dd className="font-medium text-[#14171d] dark:text-[#f4f4f0] mt-0.5">{field.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </aside>
-  );
-}
-
 export function AboutPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].about;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/about">
-      <div className="space-y-4 text-[#525866] dark:text-[#a1a7b3]">
-        {copy.paragraphs.map((p, idx) => (
-          <p key={idx}>{p}</p>
-        ))}
-      </div>
-      <div className="pt-4 border-t border-[#e4e2da] dark:border-[#272c36] space-y-4">
-        <h2 className="text-base font-semibold">{copy.pillarsTitle}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {copy.pillars.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="p-4 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36] space-y-1.5"
-            >
-              <h3 className="font-semibold text-sm">{pillar.title}</h3>
-              <p className="text-xs text-[#525866] dark:text-[#a1a7b3] leading-relaxed">{pillar.body}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+    <InfoShell
+      title="Hunarim.uz haqida"
+      subtitle="O'zbekiston qo'l mehnati merosini raqamli tijorat bilan bog'laydigan mustaqil savdo maydoni."
+    >
+      <p>
+        Hunarim.uz Rishton kulollari, Marg'ilon ipak to'quvchilari, Buxoro kashtachilari, Chust temirchilari va Samarqand yog'och o'ymakorlariga o'z mahsulotlarini vositachilarsiz, adolatli narxda xaridorlarga yetkazish imkoniyatini beradi.
+      </p>
+      <p>
+        Har bir usta ro'yxatdan o'tish jarayonida hujjat tekshiruvidan o'tadi va xaridorlar buyurtma holatini shaxsiy kabinet orqali kuzatib borishi mumkin.
+      </p>
     </InfoShell>
   );
 }
 
 export function HowItWorksPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].howItWorks;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/how-it-works">
+    <InfoShell
+      title="Hunarim.uz qanday ishlaydi"
+      subtitle="Xaridorlar va hunarmandlar uchun sodda, shaffof savdo jarayoni."
+    >
       <ol className="space-y-4 list-decimal pl-5">
-        {copy.steps.map((step) => (
-          <li key={step.title} className="space-y-1">
-            <strong className="text-[#14171d] dark:text-[#f4f4f0]">{step.title}:</strong>{' '}
-            <span className="text-[#525866] dark:text-[#a1a7b3]">{step.body}</span>
-          </li>
-        ))}
+        <li>
+          <strong>Mahsulotni tanlang:</strong> Kategoriya, hudud va narx bo'yicha qidirib, o'zingizga yoqqan qo'l mehnati buyumini savatga qo'shing.
+        </li>
+        <li>
+          <strong>Bir nechta ustadan yagona buyurtma:</strong> Savatda turli ustalarning buyumlari bo'lsa, tizim har bir ustaxona uchun alohida kuzatiladigan buyurtma yaratadi.
+        </li>
+        <li>
+          <strong>Usta tayyorlaydi va jo'natadi:</strong> Hunarmand buyurtmani tasdiqlaydi, xavfsiz qadoqlaydi va yetkazib berish holatini yangilaydi.
+        </li>
+        <li>
+          <strong>Qabul qiling va baholang:</strong> Buyurtma qo'lingizga yetib borgach, ustaga halol sharh qoldiring.
+        </li>
       </ol>
     </InfoShell>
   );
 }
 
 export function SellerGuidePage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].sellerGuide;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/seller-guide">
-      <ArticleSectionList sections={copy.sections} />
-      <div className="pt-4 border-t border-[#e4e2da] dark:border-[#272c36] flex flex-wrap items-center gap-3">
-        <Link
-          to="/register?role=artisan"
-          className="inline-block px-4 py-2.5 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.ctaButton}
-        </Link>
-        <Link
-          to="/faq#artisan-faq"
-          className="inline-block px-4 py-2.5 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium hover:bg-[#f3f2ee] dark:hover:bg-[#1e222a]"
-        >
-          {copy.faqLinkLabel}
-        </Link>
-      </div>
+    <InfoShell
+      title="Hunarmandlar uchun qo'llanma"
+      subtitle="Do'kon ochish, tasdiqlashdan o'tish va mahsulotlarni muvaffaqiyatli sotish bo'yicha tavsiyalar."
+    >
+      <p>1. Ro'yxatdan o'tishda «Hunarmand» turini tanlang va ustaxona ma'lumotlarini to'ldiring.</p>
+      <p>2. «Tasdiqlash» bo'limida hunarmandlik guvohnomasi yoki YTT hujjatini yuboring — ma'muriyat 24 soat ichida ko'rib chiqadi.</p>
+      <p>3. Aniq va tabiiy yorug'likda olingan mahsulot suratlarini, materiallar hamda tayyorlash muddatini ko'rsating.</p>
+      <Link to="/register?role=artisan" className="inline-block px-4 py-2.5 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
+        Hunarmand sifatida boshlash
+      </Link>
     </InfoShell>
   );
 }
 
 export function BuyerGuidePage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].buyerGuide;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/buyer-guide">
-      <ArticleSectionList sections={copy.sections} />
-      <div className="pt-4 border-t border-[#e4e2da] dark:border-[#272c36]">
-        <Link
-          to="/shipping"
-          className="inline-block px-4 py-2.5 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.shippingLinkLabel}
-        </Link>
-      </div>
-    </InfoShell>
-  );
-}
-
-export function ShippingReturnsPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].shippingReturns;
-
-  return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/shipping">
-      <div className="space-y-4">
-        <h2 className="text-base font-semibold">{copy.methodsTitle}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {copy.methods.map((row) => (
-            <div
-              key={row.method}
-              className="p-4 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36] space-y-1.5"
-            >
-              <p className="font-semibold text-sm">{row.method}</p>
-              <p className="font-mono-tabular text-xs font-semibold text-[#1d4e89] dark:text-[#7db3f5]">
-                {row.cost} · {row.eta}
-              </p>
-              <p className="text-xs text-[#525866] dark:text-[#a1a7b3] leading-relaxed">{row.notes}</p>
-            </div>
-          ))}
-        </div>
-        <div className="p-3.5 rounded-md bg-amber-50/80 dark:bg-amber-500/10 border border-amber-500/30 text-xs font-medium text-amber-900 dark:text-amber-200">
-          {copy.freeThresholdBanner}
-        </div>
-      </div>
-
-      <ArticleSectionList sections={copy.sections} />
+    <InfoShell
+      title="Xaridorlar uchun qo'llanma"
+      subtitle="Xavfsiz xarid qilish, yetkazib berish va qaytarish shartlari."
+    >
+      <p>1. Har bir mahsulot sahifasida uning o'lchami, materiali va tayyorlash muddati batafsil ko'rsatilgan.</p>
+      <p>2. Savol tug'ilsa, mahsulot sahifasidagi «Ustaga yozish» tugmasi orqali bevosita hunarmand bilan bog'lanishingiz mumkin.</p>
+      <p>3. Buyurtmani tasdiqlash bosqichigacha Shaxsiy kabinetdan bekor qilish imkoniyati mavjud.</p>
     </InfoShell>
   );
 }
 
 export function FaqPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].faq;
-
-  const faqStructuredData = useMemo(() => {
-    const allItems = [...copy.buyerItems, ...copy.artisanItems];
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: allItems.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
-    };
-  }, [copy]);
-
   return (
     <InfoShell
-      title={copy.title}
-      subtitle={copy.subtitle}
-      canonicalPath="/faq"
-      structuredData={faqStructuredData}
+      title="Ko'p beriladigan savollar"
+      subtitle="Yetkazib berish, to'lovlar va qo'l mehnati kafolati haqida savollarga javoblar."
     >
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold text-[#14171d] dark:text-[#f4f4f0]">
-          {copy.buyerSectionTitle}
-        </h2>
-        <div className="space-y-4">
-          {copy.buyerItems.map((item) => (
-            <div
-              key={item.question}
-              className="p-4 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-            >
-              <h3 className="font-semibold text-sm">{item.question}</h3>
-              <p className="text-[#525866] dark:text-[#a1a7b3] mt-1.5 text-xs sm:text-sm leading-relaxed">
-                {item.answer}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="artisan-faq" className="pt-6 border-t border-[#e4e2da] dark:border-[#272c36] space-y-4 scroll-mt-20">
+      <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-[#14171d] dark:text-[#f4f4f0]">
-            {copy.artisanSectionTitle}
-          </h2>
-          <p className="text-xs text-[#525866] dark:text-[#a1a7b3] mt-1">
-            {copy.artisanSectionSubtitle}
-          </p>
+          <h2 className="font-semibold">Yetkazib berish necha kun davom etadi?</h2>
+          <p className="text-[#525866] dark:text-[#a1a7b3] mt-1">Tayyor mahsulotlar odatda O'zbekiston bo'ylab 2–5 ish kunida yetkaziladi.</p>
         </div>
-        <div className="space-y-4">
-          {copy.artisanItems.map((item) => (
-            <div
-              key={item.question}
-              className="p-4 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-            >
-              <h3 className="font-semibold text-sm">{item.question}</h3>
-              <p className="text-[#525866] dark:text-[#a1a7b3] mt-1.5 text-xs sm:text-sm leading-relaxed">
-                {item.answer}
-              </p>
-            </div>
-          ))}
+        <div>
+          <h2 className="font-semibold">Barcha mahsulotlar haqiqiy qo'l mehnatimi?</h2>
+          <p className="text-[#525866] dark:text-[#a1a7b3] mt-1">Ha, barcha hunarmandlar ro'yxatdan o'tishda hujjat va ustaxona tekshiruvidan o'tadi.</p>
         </div>
-      </section>
+        <div>
+          <h2 className="font-semibold">Qanday to'lov usullari qo'llab-quvvatlanadi?</h2>
+          <p className="text-[#525866] dark:text-[#a1a7b3] mt-1">Click, Payme (test rejimi), karta orqali o'tkazma va yetkazib berishda naqd to'lov mavjud.</p>
+        </div>
+      </div>
     </InfoShell>
   );
 }
 
 export function HelpPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].help;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/help">
-      <p className="text-[#525866] dark:text-[#a1a7b3]">{copy.intro}</p>
+    <InfoShell title="Yordam markazi" subtitle="Buyurtma yoki hisob bilan bog'liq yordam olish">
+      <p>Agar buyurtmangiz, to'lovingiz yoki ustaxona profilingiz bo'yicha yordam kerak bo'lsa, quyidagi bo'limlardan foydalaning:</p>
       <div className="flex flex-wrap gap-3">
-        <Link
-          to="/contact"
-          className="px-4 py-2.5 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.contactButton}
+        <Link to="/contact" className="px-4 py-2.5 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
+          Qo'llab-quvvatlashga murojaat
         </Link>
-        <Link
-          to="/report"
-          className="px-4 py-2.5 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium hover:bg-[#f3f2ee] dark:hover:bg-[#1e222a]"
-        >
-          {copy.reportButton}
-        </Link>
-        <Link
-          to="/shipping"
-          className="px-4 py-2.5 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium hover:bg-[#f3f2ee] dark:hover:bg-[#1e222a]"
-        >
-          {copy.shippingButton}
-        </Link>
-        <Link
-          to="/faq"
-          className="px-4 py-2.5 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium hover:bg-[#f3f2ee] dark:hover:bg-[#1e222a]"
-        >
-          {copy.faqButton}
+        <Link to="/report" className="px-4 py-2.5 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium">
+          Muammo haqida xabar berish
         </Link>
       </div>
     </InfoShell>
@@ -339,34 +134,26 @@ export function HelpPage() {
 }
 
 export function TermsPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].terms;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/terms">
-      <PreLaunchEntityBox />
-      <ArticleSectionList sections={copy.sections} />
+    <InfoShell title="Foydalanish shartlari" subtitle="Hunarim.uz savdo maydonidan foydalanish qoidalari">
+      <p>Platformada faqat qonuniy va asl qo'l mehnati mahsulotlari sotilishiga ruxsat beriladi. Xaridorlar va sotuvchilar o'zaro muloqotda odob-axloq qoidalariga rioya qilishlari shart.</p>
+      <p>Ma'muriyat qoidalarni buzgan e'lonlarni o'chirish yoki hisoblarni vaqtincha to'xtatish huquqini o'zida saqlab qoladi.</p>
     </InfoShell>
   );
 }
 
 export function PrivacyPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].privacy;
-
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/privacy">
-      <PreLaunchEntityBox />
-      <ArticleSectionList sections={copy.sections} />
+    <InfoShell title="Maxfiylik siyosati" subtitle="Shaxsiy ma'lumotlarni himoyalash va saqlash tartibi">
+      <p>Foydalanuvchilarning telefon raqamlari, yetkazib berish manzillari va hunarmand tasdiqlash hujjatlari maxfiy saqlanadi hamda uchinchi shaxslarga berilmaydi.</p>
+      <p>Hunarmand tasdiqlash hujjatlari faqat ma'muriyat tekshiruvi uchun yopiq omborda saqlanadi.</p>
     </InfoShell>
   );
 }
 
 export function ContactPage() {
   const { user } = useAuth();
-  const { language } = useLanguage();
   const { refreshData } = useMarketplace();
-  const copy = infoPagesContent[language].contact;
   const [name, setName] = useState(user?.fullName ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [subject, setSubject] = useState('');
@@ -390,67 +177,29 @@ export function ContactPage() {
   };
 
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/contact">
-      <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">{copy.supportHoursNote}</p>
+    <InfoShell title="Aloqa" subtitle="Savol va takliflaringizni yuboring — qo'llab-quvvatlash jamoamiz javob beradi.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="contact-name" className="block text-xs font-medium mb-1">
-              {copy.nameLabel}
-            </label>
-            <input
-              id="contact-name"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-            />
+            <label htmlFor="contact-name" className="block text-xs font-medium mb-1">Ismingiz</label>
+            <input id="contact-name" required value={name} onChange={(e) => setName(e.target.value)} className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
           </div>
           <div>
-            <label htmlFor="contact-email" className="block text-xs font-medium mb-1">
-              {copy.emailLabel}
-            </label>
-            <input
-              id="contact-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-            />
+            <label htmlFor="contact-email" className="block text-xs font-medium mb-1">Email</label>
+            <input id="contact-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
           </div>
         </div>
         <div>
-          <label htmlFor="contact-subject" className="block text-xs font-medium mb-1">
-            {copy.subjectLabel}
-          </label>
-          <input
-            id="contact-subject"
-            required
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-          />
+          <label htmlFor="contact-subject" className="block text-xs font-medium mb-1">Mavzu</label>
+          <input id="contact-subject" required value={subject} onChange={(e) => setSubject(e.target.value)} className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
         </div>
         <div>
-          <label htmlFor="contact-message" className="block text-xs font-medium mb-1">
-            {copy.messageLabel}
-          </label>
-          <textarea
-            id="contact-message"
-            rows={4}
-            required
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            className="w-full p-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-          />
+          <label htmlFor="contact-message" className="block text-xs font-medium mb-1">Xabar matni</label>
+          <textarea id="contact-message" rows={4} required value={message} onChange={(e) => setMessage(e.target.value)} className="w-full p-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
         </div>
-        {sent && <p className="text-xs text-[#15803d] dark:text-[#4ade80]">{copy.sentMessage}</p>}
-        <button
-          type="submit"
-          className="px-5 py-2.5 min-h-10 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.submitButton}
+        {sent && <p className="text-xs text-[#15803d] dark:text-[#4ade80]">Murojaatingiz qabul qilindi. Tez orada javob beramiz.</p>}
+        <button type="submit" className="px-5 py-2.5 min-h-10 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
+          Yuborish
         </button>
       </form>
     </InfoShell>
@@ -459,9 +208,7 @@ export function ContactPage() {
 
 export function ReportPage() {
   const { user } = useAuth();
-  const { language } = useLanguage();
   const { refreshData } = useMarketplace();
-  const copy = infoPagesContent[language].report;
   const [targetType, setTargetType] = useState<ReportItem['targetType']>('product');
   const [reason, setReason] = useState('');
   const [description, setDescription] = useState('');
@@ -472,7 +219,7 @@ export function ReportPage() {
     if (!reason.trim() || !description.trim()) return;
     marketplaceService.submitReport({
       reporterId: user?.id,
-      reporterName: user?.fullName ?? copy.guestFallbackName,
+      reporterName: user?.fullName ?? 'Mehmon foydalanuvchi',
       targetType,
       reason,
       description,
@@ -484,55 +231,28 @@ export function ReportPage() {
   };
 
   return (
-    <InfoShell title={copy.title} subtitle={copy.subtitle} canonicalPath="/report">
+    <InfoShell title="Muammo haqida xabar berish" subtitle="Noto'g'ri e'lon yoki xizmat sifati bo'yicha shikoyat yuboring.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="report-type" className="block text-xs font-medium mb-1">
-            {copy.typeLabel}
-          </label>
-          <select
-            id="report-type"
-            value={targetType}
-            onChange={(e) => setTargetType(e.target.value as ReportItem['targetType'])}
-            className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-          >
-            <option value="product">{copy.types.product}</option>
-            <option value="artisan">{copy.types.artisan}</option>
-            <option value="order">{copy.types.order}</option>
-            <option value="other">{copy.types.other}</option>
+          <label htmlFor="report-type" className="block text-xs font-medium mb-1">Shikoyat turi</label>
+          <select id="report-type" value={targetType} onChange={(e) => setTargetType(e.target.value as ReportItem['targetType'])} className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]">
+            <option value="product">Mahsulot e'loni</option>
+            <option value="artisan">Hunarmand do'koni</option>
+            <option value="order">Buyurtma muammosi</option>
+            <option value="other">Boshqa masala</option>
           </select>
         </div>
         <div>
-          <label htmlFor="report-reason" className="block text-xs font-medium mb-1">
-            {copy.reasonLabel}
-          </label>
-          <input
-            id="report-reason"
-            required
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-          />
+          <label htmlFor="report-reason" className="block text-xs font-medium mb-1">Qisqacha sabab</label>
+          <input id="report-reason" required value={reason} onChange={(e) => setReason(e.target.value)} className="w-full min-h-10 px-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
         </div>
         <div>
-          <label htmlFor="report-desc" className="block text-xs font-medium mb-1">
-            {copy.descriptionLabel}
-          </label>
-          <textarea
-            id="report-desc"
-            rows={4}
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full p-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]"
-          />
+          <label htmlFor="report-desc" className="block text-xs font-medium mb-1">Batafsil izoh</label>
+          <textarea id="report-desc" rows={4} required value={description} onChange={(e) => setDescription(e.target.value)} className="w-full p-3 rounded-md bg-[#faf9f6] dark:bg-[#101216] border border-[#e4e2da] dark:border-[#272c36]" />
         </div>
-        {submitted && <p className="text-xs text-[#15803d] dark:text-[#4ade80]">{copy.sentMessage}</p>}
-        <button
-          type="submit"
-          className="px-5 py-2.5 min-h-10 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.submitButton}
+        {submitted && <p className="text-xs text-[#15803d] dark:text-[#4ade80]">Xabaringiz ma'muriyatga yuborildi.</p>}
+        <button type="submit" className="px-5 py-2.5 min-h-10 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
+          Xabar yuborish
         </button>
       </form>
     </InfoShell>
@@ -540,21 +260,17 @@ export function ReportPage() {
 }
 
 export function NotFoundPage() {
-  const { language } = useLanguage();
-  const copy = infoPagesContent[language].notFound;
-
   return (
     <PublicLayout>
-      <SeoHead title={copy.seoTitle} noIndex />
+      <SeoHead title="Sahifa topilmadi (404)" />
       <div className="max-w-[700px] mx-auto px-4 py-20 text-center space-y-4">
         <p className="font-mono-tabular text-sm text-[#525866] dark:text-[#a1a7b3]">404</p>
-        <h1 className="font-display text-4xl font-semibold">{copy.heading}</h1>
-        <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">{copy.body}</p>
-        <Link
-          to="/"
-          className="inline-block px-5 py-2.5 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium"
-        >
-          {copy.homeButton}
+        <h1 className="font-display text-4xl font-semibold">Sahifa topilmadi</h1>
+        <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">
+          Siz qidirgan sahifa ko'chirilgan yoki mavjud emas.
+        </p>
+        <Link to="/" className="inline-block px-5 py-2.5 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
+          Bosh sahifaga qaytish
         </Link>
       </div>
     </PublicLayout>

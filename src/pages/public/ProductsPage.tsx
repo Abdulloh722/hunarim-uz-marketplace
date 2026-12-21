@@ -16,12 +16,10 @@ export function ProductsPage({
   defaultFeatured = false,
   defaultCategorySlug,
   initialQuery = '',
-  isSearchPage = false,
 }: {
   defaultFeatured?: boolean;
   defaultCategorySlug?: string;
   initialQuery?: string;
-  isSearchPage?: boolean;
 }) {
   const { t } = useLanguage();
   const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
@@ -71,30 +69,19 @@ export function ProductsPage({
   const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const activeCategory = data.categories.find((c) => c.id === categoryId);
-  const resolvedCanonicalPath = defaultFeatured
-    ? '/featured'
-    : isSearchPage
-    ? '/search'
-    : defaultCategorySlug
-    ? `/categories/${activeCategory?.slug ?? defaultCategorySlug}`
-    : '/products';
 
   return (
     <PublicLayout>
       <SeoHead
         title={
-          isSearchPage
-            ? t('catalog.seoTitleSearch')
-            : defaultFeatured
-            ? t('catalog.seoTitleFeatured')
+          defaultFeatured
+            ? 'Tanlangan mahsulotlar'
             : activeCategory
             ? activeCategory.name
-            : t('catalog.seoTitleAll')
+            : 'Barcha qo‘l mehnati mahsulotlari'
         }
-        description={activeCategory?.description || t('catalog.seoDescription')}
-        canonicalPath={resolvedCanonicalPath}
-        noIndex={isSearchPage}
-        robotsContent={isSearchPage ? 'noindex, follow' : undefined}
+        description="O'zbekiston hunarmandlarining asl buyumlarini hudud, narx va yo'nalish bo'yicha saralang."
+        canonicalPath="/products"
       />
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
