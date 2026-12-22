@@ -1644,7 +1644,7 @@ export function ArtisanOrdersPage() {
   const { artisan, data } = useCurrentArtisan();
   if (!artisan) return null;
   const orders = data.orders.filter((o) => o.artisanId === artisan.id);
-
+  const [modalOrder, setModalOrder] = useState<Order | null>(null);
   return (
     <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtmalar" navItems={ARTISAN_NAV}>
       <SeoHead title="Ustaxona buyurtmalari" />
@@ -1669,11 +1669,27 @@ export function ArtisanOrdersPage() {
                   tone={order.status === 'delivered' ? 'success' : order.status === 'cancelled' ? 'danger' : 'warning'}
                 />
                 <span className="font-mono-tabular text-sm font-semibold">{formatUZS(order.totalUzs)}</span>
+                <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setModalOrder(order);
+                    }}
+                    className="rounded-md border border-[#e4e2da] dark:border-[#272c36] px-2.5 py-1 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    To‘liq ma’lumot
+                  </button>
               </div>
             </div>
           </Link>
         ))}
       </div>
+      <OrderDetailsModal
+        order={modalOrder}
+        role="artisan"
+        onClose={() => setModalOrder(null)}
+      />
     </DashboardLayout>
   );
 }

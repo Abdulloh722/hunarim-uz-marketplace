@@ -1,3 +1,5 @@
+import { OrderDetailsModal } from '../../components/orders/OrderDetailsModal';
+import type { Order, Product, ProductStatus, ReportItem } from '../../types/marketplace';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Archive, ArrowLeft, Check, Loader2, RefreshCw, Search, Star, X } from 'lucide-react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -1199,9 +1201,9 @@ export function AdminOrdersAndPaymentsPage() {
   if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
-
   const selectedOrder = id ? data.orders.find((o) => o.id === id) : undefined;
   const displayedOrders = selectedOrder ? [selectedOrder] : data.orders;
+  const [modalOrder, setModalOrder] = useState<Order | null>(null);
 
   return (
     <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Buyurtmalar va to'lovlar" navItems={ADMIN_NAV}>
@@ -1231,7 +1233,7 @@ export function AdminOrdersAndPaymentsPage() {
             </div>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-3">  {/*   1236 - qator */ }
             {displayedOrders.map((o) => (
               <div key={o.id} className="p-4 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] flex flex-wrap items-center justify-between gap-4 text-sm">
                 <div>
@@ -1239,15 +1241,29 @@ export function AdminOrdersAndPaymentsPage() {
                     {o.orderNumber} · {o.checkoutReference}
                   </Link>
                   <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">{o.customerName} → {o.shopName}</p>
-                </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                   <StatusLabel label={getOrderStatusLabel(o.status)} tone={o.status === 'delivered' ? 'success' : 'warning'} />
-                  <span className="font-mono-tabular font-semibold">{formatUZS(o.totalUzs)}</span>
+                  <button
+                    type="button"
+                    onClick={() => setModalOrder(o)}
+                    className="font-mono-tabular font-semibold hover:text-[#1d4e89] hover:underline"
+                    title="Buyurtma tafsilotlarini ko'rish"
+                  >
+                    {formatUZS(o.totalUzs)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalOrder(o)}
+                    className="rounded-md border border-[#e4e2da] dark:border-[#272c36] px-2.5 py-1 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    To‘liq ma’lumot
+                  </button>
+                </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </div>     {/* 1252-qator vs code da ochilgandagi */}
 
         <div>
           <h2 className="font-display text-2xl font-semibold mb-4">To'lov yozuvlari va qayta tekshirish ({data.payments.length})</h2>
@@ -1294,6 +1310,11 @@ export function AdminOrdersAndPaymentsPage() {
           </div>
         </div>
       </div>
+      <OrderDetailsModal
+        order={modalOrder}
+        role="admin"
+        onClose={() => setModalOrder(null)}
+      />
     </DashboardLayout>
   );
 }

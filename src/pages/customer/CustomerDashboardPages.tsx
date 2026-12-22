@@ -16,7 +16,8 @@ import {
   UZBEKISTAN_REGIONS,
 } from '../../utils/format';
 import { canCustomerCancelOrder } from '../../utils/marketplaceLogic';
-
+import { OrderDetailsModal } from '../../components/orders/OrderDetailsModal';
+import type { Order } from '../../types/marketplace';
 const CUSTOMER_NAV: SidebarNavItem[] = [
   { label: 'Boshqaruv paneli', to: '/account', end: true },
   { label: "Mening e'lonlarim", to: '/dashboard/listings' },
@@ -111,7 +112,7 @@ export function CustomerOrdersPage() {
   const { data } = useMarketplace();
   if (!user) return null;
   const orders = data.orders.filter((o) => o.customerId === user.id);
-
+  const [modalOrder, setModalOrder] = useState<Order | null>(null);
   return (
     <DashboardLayout workspaceTitle="Xaridor kabineti" breadcrumb="Kabinet / Buyurtmalarim" navItems={CUSTOMER_NAV}>
       <SeoHead title="Buyurtmalarim" />
@@ -142,11 +143,27 @@ export function CustomerOrdersPage() {
                   />
                   <span className="font-mono-tabular text-sm font-semibold">{formatUZS(order.totalUzs)}</span>
                 </div>
+                <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setModalOrder(order);
+                    }}
+                    className="rounded-md border border-[#e4e2da] dark:border-[#272c36] px-2.5 py-1 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    To‘liq ma’lumot
+                  </button>
               </div>
             </Link>
           ))
         )}
       </div>
+      <OrderDetailsModal
+        order={modalOrder}
+        role="customer"
+        onClose={() => setModalOrder(null)}
+      />-
     </DashboardLayout>
   );
 }
