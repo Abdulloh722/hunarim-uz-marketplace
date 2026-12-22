@@ -1,5 +1,5 @@
 import { OrderDetailsModal } from '../../components/orders/OrderDetailsModal';
-import type { Order, Product, ProductStatus, ReportItem } from '../../types/marketplace';
+import type { Order } from '../../types/marketplace';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Archive, ArrowLeft, Check, Loader2, RefreshCw, Search, Star, X } from 'lucide-react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';

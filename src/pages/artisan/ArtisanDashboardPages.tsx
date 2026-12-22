@@ -11,6 +11,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { OrderDetailsModal } from '../../components/orders/OrderDetailsModal';
+import type { Order } from '../../types/marketplace';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DashboardLayout, type SidebarNavItem } from '../../components/layout/DashboardLayout';
 import { CraftImage } from '../../components/ui/CraftVisuals';
