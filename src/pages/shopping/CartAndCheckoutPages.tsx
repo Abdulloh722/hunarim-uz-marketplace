@@ -183,8 +183,8 @@ export function CheckoutPage() {
   const [deliveryAddress, setDeliveryAddress] = useState(
     savedAddress ? `${savedAddress.district}, ${savedAddress.streetAddress}` : ''
   );
-  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('courier');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('click_sandbox');
+  const [deliveryMethod] = useState<DeliveryMethod>('courier');
+  const [paymentMethod] = useState<PaymentMethod>('cash_on_delivery');
   const [customerNote, setCustomerNote] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -492,51 +492,6 @@ export function CheckoutPage() {
               </div>
             </div>
 
-            <div className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
-              <h2 className="text-base font-semibold">{t('checkout.step2Title')}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { id: 'courier', label: t('checkout.courier') },
-                  { id: 'postal', label: t('checkout.postal') },
-                  { id: 'pickup', label: t('checkout.pickup') },
-                ].map((opt) => (
-                  <label key={opt.id} className="flex items-center gap-2 p-3 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs cursor-pointer">
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      checked={deliveryMethod === opt.id}
-                      onChange={() => setDeliveryMethod(opt.id as DeliveryMethod)}
-                    />
-                    <span>{opt.label}</span>
-                  </label>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                {(
-                  [
-                    'click_sandbox',
-                    'payme_sandbox',
-                    'uzum_sandbox',
-                    'manual_transfer',
-                    'cash_on_delivery',
-                  ] as PaymentMethod[]
-                ).map((pm) => (
-                  <label key={pm} className="flex items-center gap-2 p-3 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs cursor-pointer">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      checked={paymentMethod === pm}
-                      onChange={() => setPaymentMethod(pm)}
-                    />
-                    <span>{getLocalizedPaymentMethod(language, pm)}</span>
-                  </label>
-                ))}
-              </div>
-              <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">
-                {t('checkout.sandboxNote')}
-              </p>
-            </div>
           </div>
 
           <div className="lg:col-span-5 p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-5">
