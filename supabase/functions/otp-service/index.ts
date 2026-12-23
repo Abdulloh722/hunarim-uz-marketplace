@@ -359,7 +359,6 @@ Deno.serve(async (req: Request) => {
         maxAttempts: OTP_POLICY.maxAttempts,
         deliveryMode,
         provider: adapter.providerName,
-        ...(deliveryMode === 'preview' && previewAllowed ? { previewCode: code } : {}),
       },
       200
     );

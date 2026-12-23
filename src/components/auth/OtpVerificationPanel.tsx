@@ -584,7 +584,6 @@ export function OtpVerificationPanel({
     );
   }
 
-  const showPreviewCode = otpChallenge.deliveryMode === 'preview' && Boolean(otpChallenge.code);
 
   return (
     <div className={compact ? 'space-y-4' : 'space-y-5'}>
@@ -593,74 +592,14 @@ export function OtpVerificationPanel({
           {t('otp.activeTitle')}
         </h2>
         <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">
-          {showPreviewCode
-            ? t('otp.activeSubtitlePreview', {
-                destination: otpChallenge.destination,
-                digits: otpChallenge.digits,
-              })
-            : t('otp.activeSubtitleLive', {
-                destination: otpChallenge.destination,
-                digits: otpChallenge.digits,
-              })}{' '}
-          {hasPendingCredentials ? t('otp.autoLoginHint') : t('otp.manualLoginHint')}
+          {t('otp.activeSubtitleLive', {
+            destination: otpChallenge.destination,
+            digits: otpChallenge.digits,
+          })}
         </p>
       </div>
 
-      {/* Status + optional preview box (only rendered in explicit preview mode) */}
-      {showPreviewCode ? (
-        <div
-          data-testid="generated-otp-box"
-          className="p-4 rounded-lg bg-[#faf9f6] dark:bg-[#101216] border border-[#d6d3c9] dark:border-[#2e3440] space-y-2.5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525866] dark:text-[#a1a7b3]">
-            <span>{t('otp.previewLabel')}</span>
-            <span
-              data-testid="otp-countdown"
-              aria-live="polite"
-              className={`font-mono font-medium ${
-                expired ? 'text-[#b91c1c] dark:text-[#f87171]' : 'text-[#1d4e89] dark:text-[#60a5fa]'
-              }`}
-            >
-              {expired
-                ? t('otp.countdownExpired')
-                : t('otp.countdownValid', { time: formatOtpCountdown(remainingMs) })}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <output
-              aria-label={t('otp.previewLabel')}
-              data-testid="generated-otp-code"
-              className="font-mono text-2xl sm:text-3xl font-bold tracking-[0.26em] text-[#14171d] dark:text-[#f4f4f0] select-all"
-            >
-              {otpChallenge.code}
-            </output>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (otpChallenge.code) {
-                    setOtpInput(otpChallenge.code);
-                    setErrorMessage('');
-                    otpInputRef.current?.focus();
-                  }
-                }}
-                className="min-h-9 px-3 rounded-md bg-[#1d4e89] hover:bg-[#153b68] text-white text-xs font-medium transition-colors"
-              >
-                {t('otp.fillCode')}
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="min-h-9 px-3 rounded-md border border-[#e4e2da] dark:border-[#272c36] bg-white dark:bg-[#171a20] text-xs font-medium text-[#14171d] dark:text-[#f4f4f0] hover:border-[#1d4e89] flex items-center gap-1.5 transition-colors"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-[#15803d]" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? t('otp.copiedCode') : t('otp.copyCode')}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
+              
         <div className="p-3.5 rounded-lg bg-[#faf9f6] dark:bg-[#101216] border border-[#d6d3c9] dark:border-[#2e3440] flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-medium text-[#14171d] dark:text-[#f4f4f0]">
             {otpChallenge.channel === 'sms' ? (
@@ -686,7 +625,7 @@ export function OtpVerificationPanel({
               : t('otp.countdownValid', { time: formatOtpCountdown(remainingMs) })}
           </span>
         </div>
-      )}
+      
 
       {(expired || locked || alreadyUsed) && (
         <div
