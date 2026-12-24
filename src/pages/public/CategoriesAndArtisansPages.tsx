@@ -1,5 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PublicLayout } from '../../components/layout/PublicLayout';
+import { EmptyArtisanCategoriesState } from '../../components/common/EmptyArtisanCategoriesState';
 import { CategoryOrnament, CraftImage } from '../../components/ui/CraftVisuals';
 import {
   ArtisanDirectorySkeletonGrid,
@@ -28,27 +29,31 @@ export function CategoriesPage() {
           Har bir yo'nalish bo'yicha tasdiqlangan ustalar mahsulotlarini ko'ring.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 stagger-grid">
-          {data.categories.map((cat) => {
-            const count = data.products.filter((p) => p.categoryId === cat.id && p.status === 'published').length;
-            return (
-              <Link
-                key={cat.id}
-                to={`/categories/${cat.slug}`}
-                className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] hover:border-[#1d4e89] hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-4"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <CategoryOrnament slug={cat.slug} />
-                  <span className="font-mono-tabular text-xs text-[#525866] dark:text-[#a1a7b3]">{count} ta mahsulot</span>
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold">{cat.name}</h2>
-                  <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">{cat.description}</p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        {data.categories.length === 0 ? (
+          <EmptyArtisanCategoriesState />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 stagger-grid">
+            {data.categories.map((cat) => {
+              const count = data.products.filter((p) => p.categoryId === cat.id && p.status === 'published').length;
+              return (
+                <Link
+                  key={cat.id}
+                  to={`/categories/${cat.slug}`}
+                  className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] hover:border-[#1d4e89] hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <CategoryOrnament slug={cat.slug} />
+                    <span className="font-mono-tabular text-xs text-[#525866] dark:text-[#a1a7b3]">{count} ta mahsulot</span>
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold">{cat.name}</h2>
+                    <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">{cat.description}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </PublicLayout>
   );
