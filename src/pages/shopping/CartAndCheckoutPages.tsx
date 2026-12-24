@@ -304,7 +304,7 @@ export function CheckoutPage() {
                   <div>
                     <p className="font-mono-tabular text-sm font-semibold">{ord.orderNumber}</p>
                     <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">
-                      {ord.shopName} · {getLocalizedPaymentMethod(language, ord.paymentMethod)}
+                      {ord.shopName || 'Hunarmand ustaxonasi'} · {getLocalizedPaymentMethod(language, ord.paymentMethod ?? 'cash_on_delivery')}
                     </p>
                   </div>
                   <div className="text-right">

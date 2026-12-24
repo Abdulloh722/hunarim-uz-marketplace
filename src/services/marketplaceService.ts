@@ -569,10 +569,26 @@ export const marketplaceService = {
         throw new Error(rpcError?.message ?? "Buyurtmani serverda rasmiylashtirishda xatolik yuz berdi");
       }
       const [{ data: checkoutRow }, { data: orderRows }] = await Promise.all([
-        supabase.from('checkouts').select('checkout_reference').eq('id', checkoutId).single(),
+        supabase.from('checkouts').select('checkout_reference, payment_method').eq('id', checkoutId).single(),
         supabase.from('orders').select('*, order_items(*)').eq('checkout_id', checkoutId),
       ]);
+      const artisanIds = Array.from(
+        new Set((orderRows ?? []).map((o) => o.artisan_id).filter(Boolean)),
+      );
+      const shopNameByArtisanId = new Map<string, string>();
+      if (artisanIds.length > 0) {
+        const { data: shopRows } = await supabase
+          .from('shops')
+          .select('artisan_id, shop_name')
+          .in('artisan_id', artisanIds);
+        for (const s of shopRows ?? []) {
+          if (s.artisan_id && s.shop_name) {
+            shopNameByArtisanId.set(String(s.artisan_id), String(s.shop_name));
+          }
+        }
+      }
       const checkoutReference = checkoutRow?.checkout_reference ?? `HNR-${String(checkoutId).slice(0, 8).toUpperCase()}`;
+      const fallbackPaymentMethod = checkoutRow?.payment_method ?? input.paymentMethod ?? 'cash_on_delivery';
       const createdOrders: Order[] = (orderRows ?? []).map((o) => ({
         id: o.id,
         orderNumber: o.order_number,
@@ -585,10 +601,10 @@ export const marketplaceService = {
         deliveryAddress: o.delivery_address,
         deliveryMethod: o.delivery_method,
         artisanId: o.artisan_id,
-        shopName: o.shop_name ?? 'Hunarmand ustaxonasi',
+        shopName: o.shop_name || shopNameByArtisanId.get(String(o.artisan_id)) || 'Hunarmand ustaxonasi',
         status: o.status,
         paymentStatus: o.payment_status,
-        paymentMethod: o.payment_method,
+        paymentMethod: o.payment_method ?? fallbackPaymentMethod,
         subtotalUzs: Number(o.subtotal_uzs),
         shippingFeeUzs: Number(o.shipping_fee_uzs),
         totalUzs: Number(o.total_uzs),
