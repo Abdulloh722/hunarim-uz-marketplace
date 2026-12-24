@@ -16,6 +16,7 @@ import { marketplaceService } from '../../services/marketplaceService';
 import { formatDateUz, formatUZS } from '../../utils/format';
 import { formatDeliveryOptionsLabel } from '../../utils/listingValidation';
 import { canViewProductDetail } from '../../utils/marketplaceLogic';
+import { EmptyArtisanCategoriesState } from '../../components/common/EmptyArtisanCategoriesState';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
@@ -77,11 +78,14 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <PublicLayout>
-        <div className="max-w-[900px] mx-auto px-4 py-16 text-center">
-          <h1 className="font-display text-3xl font-semibold">{t('product.notFoundTitle')}</h1>
-          <Link to="/products" className="inline-block mt-4 text-sm font-medium text-[#1d4e89] hover:underline">
-            {t('common.backToCatalog')}
-          </Link>
+        <div className="max-w-[900px] mx-auto px-4 py-12">
+          <EmptyArtisanCategoriesState
+            variant="products"
+            title={t('product.notFoundTitle')}
+            subtitle="Bu mahsulot o‘chirilgan yoki vaqtincha mavjud emas."
+            ctaLabel={t('common.backToCatalog')}
+            ctaTo="/products"
+          />
         </div>
       </PublicLayout>
     );

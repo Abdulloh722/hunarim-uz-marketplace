@@ -74,7 +74,64 @@ export function SearchPage() {
 }
 
 export function ArtisansPage() {
-  const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
+  {catalogSyncing && data.artisans.length === 0 ? (
+          <div className="mt-8">
+            <ArtisanDirectorySkeletonGrid count={6} />
+          </div>
+        ) : syncError && data.artisans.length === 0 ? (
+          <div className="mt-8">
+            <NetworkErrorCard
+              message={syncError}
+              onRetry={() => void refreshData()}
+              retrying={catalogSyncing}
+            />
+          </div>
+        ) : data.artisans.length === 0 ? (
+          <EmptyArtisanCategoriesState variant="artisans" />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8 stagger-grid">
+            {data.artisans.map((artisan) => {
+              const shop = data.shops.find((s) => s.artisanId === artisan.id);
+              const productCount = data.products.filter(
+                (p) => p.artisanId === artisan.id && p.status === 'published'
+              ).length;
+              return (
+                <Link
+                  key={artisan.id}
+                  to={`/artisans/${artisan.username}`}
+                  className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] hover:border-[#1d4e89] hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-md overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] shrink-0">
+                      <CraftImage
+                        src={artisan.avatarUrl}
+                        alt={artisan.fullName}
+                        fallbackLabel={artisan.fullName}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold truncate">{shop?.shopName ?? artisan.fullName}</h2>
+                      <p className="text-xs text-[#525866] dark:text-[#a1a7b3] truncate">
+                        {artisan.fullName} · {artisan.region}
+                      </p>
+                      <div className="mt-1">
+                        <StatusLabel
+                          label={artisan.verificationStatus === 'approved' ? 'Tasdiqlangan usta' : 'Tekshiruvda'}
+                          tone={artisan.verificationStatus === 'approved' ? 'success' : 'warning'}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-[#525866] dark:text-[#a1a7b3] line-clamp-2">{artisan.bio}</p>
+                  <p className="text-xs font-mono-tabular text-[#525866] dark:text-[#a1a7b3]">
+                    {artisan.craftSpecialty} · {productCount} ta mahsulot
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        )}
 
   return (
     <PublicLayout>
