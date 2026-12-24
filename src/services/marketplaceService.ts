@@ -569,26 +569,10 @@ export const marketplaceService = {
         throw new Error(rpcError?.message ?? "Buyurtmani serverda rasmiylashtirishda xatolik yuz berdi");
       }
       const [{ data: checkoutRow }, { data: orderRows }] = await Promise.all([
-        supabase.from('checkouts').select('checkout_reference, payment_method').eq('id', checkoutId).single(),
+        supabase.from('checkouts').select('checkout_reference').eq('id', checkoutId).single(),
         supabase.from('orders').select('*, order_items(*)').eq('checkout_id', checkoutId),
       ]);
-      const artisanIds = Array.from(
-        new Set((orderRows ?? []).map((o) => o.artisan_id).filter(Boolean)),
-      );
-      const shopNameByArtisanId = new Map<string, string>();
-      if (artisanIds.length > 0) {
-        const { data: shopRows } = await supabase
-          .from('shops')
-          .select('artisan_id, shop_name')
-          .in('artisan_id', artisanIds);
-        for (const s of shopRows ?? []) {
-          if (s.artisan_id && s.shop_name) {
-            shopNameByArtisanId.set(String(s.artisan_id), String(s.shop_name));
-          }
-        }
-      }
       const checkoutReference = checkoutRow?.checkout_reference ?? `HNR-${String(checkoutId).slice(0, 8).toUpperCase()}`;
-      const fallbackPaymentMethod = checkoutRow?.payment_method ?? input.paymentMethod ?? 'cash_on_delivery';
       const createdOrders: Order[] = (orderRows ?? []).map((o) => ({
         id: o.id,
         orderNumber: o.order_number,
@@ -601,10 +585,10 @@ export const marketplaceService = {
         deliveryAddress: o.delivery_address,
         deliveryMethod: o.delivery_method,
         artisanId: o.artisan_id,
-        shopName: o.shop_name || shopNameByArtisanId.get(String(o.artisan_id)) || 'Hunarmand ustaxonasi',
+        shopName: o.shop_name ?? 'Hunarmand ustaxonasi',
         status: o.status,
         paymentStatus: o.payment_status,
-        paymentMethod: o.payment_method ?? fallbackPaymentMethod,
+        paymentMethod: o.payment_method,
         subtotalUzs: Number(o.subtotal_uzs),
         shippingFeeUzs: Number(o.shipping_fee_uzs),
         totalUzs: Number(o.total_uzs),
@@ -790,7 +774,7 @@ export const marketplaceService = {
     return { checkoutReference, createdOrders, paymentSession };
   },
 
-  cancelCustomerOrder(customerId: string, orderId: string, reason: string): Order {
+  async cancelCustomerOrder(customerId: string, orderId: string, reason: string): Promise<Order> {
     const state = loadState();
     const order = state.orders.find((o) => o.id === orderId && o.customerId === customerId);
     if (!order) throw new Error('Buyurtma topilmadi');
@@ -798,19 +782,36 @@ export const marketplaceService = {
       throw new Error("Tayyorlanish yoki jo'natish bosqichidagi buyurtmani bekor qilib bo'lmaydi");
     }
 
-    order.status = 'cancelled';
-    order.updatedAt = new Date().toISOString();
-    order.statusHistory.push({
-      status: 'cancelled',
-      at: order.updatedAt,
-      note: reason || 'Xaridor tomonidan bekor qilindi',
-    });
+    const wasAlreadyCancelled = order.status === 'cancelled';
+    let remoteRestored = false;
 
-    for (const item of order.items) {
-      const prod = state.products.find((p) => p.id === item.productId);
-      if (prod) {
-        prod.stockQuantity += item.quantity;
-        if (prod.status === 'out_of_stock') prod.status = 'published';
+    if (!wasAlreadyCancelled && isSupabaseConfigured() && supabase && isUuid(order.id)) {
+      const { error } = await supabase.rpc('cancel_order_and_restore_stock', {
+        p_order_id: order.id,
+        p_reason: reason || 'Xaridor tomonidan bekor qilindi',
+      });
+      if (error) throw error;
+      remoteRestored = true;
+    }
+
+    const now = new Date().toISOString();
+    order.status = 'cancelled';
+    order.updatedAt = now;
+    if (!wasAlreadyCancelled) {
+      order.statusHistory.push({
+        status: 'cancelled',
+        at: now,
+        note: reason || 'Xaridor tomonidan bekor qilindi',
+      });
+
+      if (!remoteRestored) {
+        for (const item of order.items) {
+          const prod = state.products.find((p) => p.id === item.productId);
+          if (prod) {
+            prod.stockQuantity += item.quantity;
+            if (prod.status === 'out_of_stock') prod.status = 'published';
+          }
+        }
       }
     }
 
@@ -818,13 +819,37 @@ export const marketplaceService = {
     return order;
   },
 
-  updateArtisanOrderStatus(artisanId: string, orderId: string, nextStatus: OrderStatus, note?: string): Order {
+  async updateArtisanOrderStatus(
+    artisanId: string,
+    orderId: string,
+    nextStatus: OrderStatus,
+    note?: string,
+  ): Promise<Order> {
     const state = loadState();
     const order = state.orders.find((o) => o.id === orderId && o.artisanId === artisanId);
     if (!order) throw new Error('Buyurtma topilmadi');
     if (!canArtisanTransitionOrder(order.status, nextStatus)) {
       throw new Error("Buyurtma holatini bu bosqichga o'tkazib bo'lmaydi");
     }
+
+    const wasAlreadyCancelled = order.status === 'cancelled';
+    let remoteRestored = false;
+
+    if (
+      nextStatus === 'cancelled' &&
+      !wasAlreadyCancelled &&
+      isSupabaseConfigured() &&
+      supabase &&
+      isUuid(order.id)
+    ) {
+      const { error } = await supabase.rpc('cancel_order_and_restore_stock', {
+        p_order_id: order.id,
+        p_reason: note ?? 'Usta tomonidan bekor qilindi',
+      });
+      if (error) throw error;
+      remoteRestored = true;
+    }
+
     const now = new Date().toISOString();
     order.status = nextStatus;
     order.updatedAt = now;
@@ -833,20 +858,16 @@ export const marketplaceService = {
       at: now,
       note: note ?? `Holat yangilandi: ${nextStatus}`,
     });
-    if (nextStatus === 'delivered' && order.paymentMethod === 'cash_on_delivery') {
-      order.paymentStatus = 'paid';
-    }
 
-    state.notifications.unshift({
-      id: uid('notif'),
-      userId: order.customerId,
-      category: 'order',
-      title: `Buyurtma holati yangilandi: ${order.orderNumber}`,
-      body: note ?? `Buyurtmangiz yangi bosqichga o'tdi.`,
-      linkUrl: `/account/orders/${order.id}`,
-      isRead: false,
-      createdAt: now,
-    });
+    if (nextStatus === 'cancelled' && !wasAlreadyCancelled && !remoteRestored) {
+      for (const item of order.items) {
+        const prod = state.products.find((p) => p.id === item.productId);
+        if (prod) {
+          prod.stockQuantity += item.quantity;
+          if (prod.status === 'out_of_stock') prod.status = 'published';
+        }
+      }
+    }
 
     saveState(state);
     return order;

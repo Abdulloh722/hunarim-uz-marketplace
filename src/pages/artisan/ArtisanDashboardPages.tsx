@@ -1742,9 +1742,18 @@ export function ArtisanOrderDetailPage() {
                 <button
                   key={st}
                   type="button"
-                  onClick={() => {
-                    marketplaceService.updateArtisanOrderStatus(artisan.id, order.id, st, getOrderStatusLabel(st));
-                    refreshData();
+                  onClick={async () => {
+                    try {
+                      await marketplaceService.updateArtisanOrderStatus(
+                        artisan.id,
+                        order.id,
+                        st,
+                        getOrderStatusLabel(st),
+                      );
+                      refreshData();
+                    } catch (err) {
+                      console.error(err);
+                    }
                   }}
                   className="px-4 py-2 rounded-md bg-[#1d4e89] text-white text-xs font-medium"
                 >

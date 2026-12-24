@@ -186,10 +186,10 @@ export function CustomerOrderDetailPage() {
     );
   }
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
     setError('');
     try {
-      marketplaceService.cancelCustomerOrder(user.id, order.id, cancelReason);
+      await marketplaceService.cancelCustomerOrder(user.id, order.id, cancelReason);
       refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Bekor qilib bo‘lmadi');
