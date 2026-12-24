@@ -836,6 +836,7 @@ export const marketplaceService = {
     const wasAlreadyCancelled = order.status === 'cancelled';
     let remoteRestored = false;
 
+    const supabase = getSupabaseClient();
     if (
       nextStatus === 'cancelled' &&
       !wasAlreadyCancelled &&
