@@ -9,6 +9,7 @@ import { useMarketplace } from '../../context/MarketplaceContext';
 import type { ProductFilterOptions } from '../../types/marketplace';
 import { UZBEKISTAN_REGIONS } from '../../utils/format';
 import { filterAndSortProducts } from '../../utils/marketplaceLogic';
+import { EmptyArtisanCategoriesState } from '../../components/common/EmptyArtisanCategoriesState';
 
 const PAGE_SIZE = 6;
 
@@ -252,12 +253,7 @@ export function ProductsPage({
             retrying={catalogSyncing}
           />
         ) : pageItems.length === 0 ? (
-          <div className="p-12 text-center rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] page-enter">
-            <p className="text-base font-semibold">{t('catalog.emptyTitle')}</p>
-            <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">
-              {t('catalog.emptySubtitle')}
-            </p>
-          </div>
+          <EmptyArtisanCategoriesState variant="products" />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger-grid">
             {pageItems.map((product) => (
