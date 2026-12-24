@@ -785,7 +785,8 @@ export const marketplaceService = {
     const wasAlreadyCancelled = order.status === 'cancelled';
     let remoteRestored = false;
 
-    if (!wasAlreadyCancelled && isSupabaseConfigured() && supabase && isUuid(order.id)) {
+    const supabase = getSupabaseClient();
+      if (!wasAlreadyCancelled && supabase && isUuid(order.id)) {
       const { error } = await supabase.rpc('cancel_order_and_restore_stock', {
         p_order_id: order.id,
         p_reason: reason || 'Xaridor tomonidan bekor qilindi',
@@ -838,9 +839,7 @@ export const marketplaceService = {
     if (
       nextStatus === 'cancelled' &&
       !wasAlreadyCancelled &&
-      isSupabaseConfigured() &&
-      supabase &&
-      isUuid(order.id)
+      supabase && isUuid(order.id)
     ) {
       const { error } = await supabase.rpc('cancel_order_and_restore_stock', {
         p_order_id: order.id,
