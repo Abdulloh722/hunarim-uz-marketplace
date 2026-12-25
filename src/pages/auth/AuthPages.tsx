@@ -9,6 +9,7 @@ import { PublicLayout } from '../../components/layout/PublicLayout';
 import { GlowingField } from '../../components/ui/GlowingInput';
 import { SeoHead } from '../../components/ui/SeoHead';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { MarketplaceAuthError } from '../../services/marketplaceService';
 import { resetPasswordViaSupabase } from '../../services/supabaseSync';
@@ -37,6 +38,54 @@ const registerSchema = z
     path: ['confirmPassword'],
   });
 
+type AuthLang = 'uz' | 'en' | 'ru';
+
+const AUTH_COPY = {
+  loginTitle: { uz: 'Tizimga kirish', en: 'Sign in', ru: 'Вход в аккаунт' },
+  loginSubtitle: {
+    uz: 'Hisobingizga kiring va xaridlaringizni davom ettiring.',
+    en: 'Sign in to your account and continue shopping.',
+    ru: 'Войдите в аккаунт и продолжите покупки.',
+  },
+  loginError: {
+    uz: 'Kirishda xatolik yuz berdi',
+    en: 'Sign-in error occurred',
+    ru: 'Ошибка при входе',
+  },
+  passwordLabel: { uz: 'Parol', en: 'Password', ru: 'Пароль' },
+  hidePassword: { uz: 'Parolni yashirish', en: 'Hide password', ru: 'Скрыть пароль' },
+  showPassword: { uz: "Parolni ko'rsatish", en: 'Show password', ru: 'Показать пароль' },
+  checking: { uz: 'Tekshirilmoqda...', en: 'Checking...', ru: 'Проверка...' },
+  signIn: { uz: 'Kirish', en: 'Sign in', ru: 'Войти' },
+  forgotPassword: { uz: 'Parolni unutdingizmi?', en: 'Forgot password?', ru: 'Забыли пароль?' },
+  register: { uz: "Ro'yxatdan o'tish", en: 'Sign up', ru: 'Регистрация' },
+  registerError: {
+    uz: "Ro'yxatdan o'tishda xatolik",
+    en: 'Registration error',
+    ru: 'Ошибка регистрации',
+  },
+  confirmPassword: { uz: 'Parolni tasdiqlang', en: 'Confirm password', ru: 'Подтвердите пароль' },
+  goToLoginPage: { uz: "{authText('goToLoginPage', language)}", en: 'Go to sign-in page', ru: 'Перейти на страницу входа' },
+  creating: { uz: 'Yaratilmoqda...', en: 'Creating...', ru: 'Создание...' },
+  haveAccount: { uz: 'Hisobingiz bormi?', en: 'Already have an account?', ru: 'Уже есть аккаунт?' },
+  resetTitle: { uz: 'Parolni tiklash', en: 'Reset password', ru: 'Восстановление пароля' },
+  backToLoginPage: { uz: "{authText('backToLoginPage', language)}", en: 'Back to sign-in page', ru: 'Вернуться ко входу' },
+  resetFailed: {
+    uz: 'Parolni yangilab bo‘lmadi. Qayta OTP tasdiqlang.',
+    en: 'Could not update password. Verify OTP again.',
+    ru: 'Не удалось обновить пароль. Повторно подтвердите OTP.',
+  },
+  passwordUpdated: { uz: 'Parol muvaffaqiyatli yangilandi.', en: 'Password updated successfully.', ru: 'Пароль успешно обновлён.' },
+  saving: { uz: 'Saqlanmoqda...', en: 'Saving...', ru: 'Сохранение...' },
+  savePassword: { uz: 'Parolni saqlash', en: 'Save password', ru: 'Сохранить пароль' },
+  loginPageLink: { uz: 'Kirish sahifasi', en: 'Sign-in page', ru: 'Страница входа' },
+} as const;
+
+function authText(key: keyof typeof AUTH_COPY, lang: string): string {
+  const safeLang: AuthLang = lang === 'en' || lang === 'ru' ? lang : 'uz';
+  return AUTH_COPY[key][safeLang];
+}
+
 function redirectByRole(role: Profile['role']): string {
   if (role === 'admin') return '/admin';
   if (role === 'artisan') return '/artisan';
@@ -44,6 +93,7 @@ function redirectByRole(role: Profile['role']): string {
 }
 
 export function LoginPage() {
+  const { language } = useLanguage();
   const { login } = useAuth();
   const { refreshData } = useMarketplace();
   const navigate = useNavigate();
@@ -80,7 +130,7 @@ export function LoginPage() {
       if (err instanceof MarketplaceAuthError && err.code === 'EMAIL_NOT_CONFIRMED') {
         setEmailNotConfirmedFor(values.email.trim());
       }
-      setServerError(err instanceof Error ? err.message : 'Kirishda xatolik yuz berdi');
+      setServerError(err instanceof Error ? err.message : authText('loginError', language));
     }
   };
 
@@ -91,13 +141,13 @@ export function LoginPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Tizimga kirish" canonicalPath="/login" />
+      <SeoHead title={authText('loginTitle', language)} canonicalPath="/login" />
       <div className="w-full max-w-[460px] mx-auto px-4 py-12 overflow-x-hidden">
         <div className="min-w-0 p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Tizimga kirish</h1>
+            <h1 className="font-display text-3xl font-semibold">{authText('loginTitle', language)}</h1>
             <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">
-              Hisobingizga kiring va xaridlaringizni davom ettiring.
+              {authText('loginSubtitle', language)}
             </p>
           </div>
 
@@ -139,7 +189,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                  aria-label={showPassword ? authText('hidePassword', language) : authText('showPassword', language)}
                   className="absolute inset-y-0 right-0 z-10 px-3 flex items-center text-[#525866] dark:text-[#a1a7b3] hover:text-[#14171d] dark:hover:text-[#f4f4f0]"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -168,7 +218,7 @@ export function LoginPage() {
               className="w-full min-h-11 rounded-md bg-[#1d4e89] hover:bg-[#153b68] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{isSubmitting ? 'Tekshirilmoqda...' : 'Kirish'}</span>
+              <span>{isSubmitting ? authText('checking', language) : authText('signIn', language)}</span>
             </button>
           </form>
 
@@ -187,6 +237,7 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
+  const { language } = useLanguage();
   const { register: registerUser } = useAuth();
   const { refreshData } = useMarketplace();
   const navigate = useNavigate();
@@ -243,7 +294,7 @@ export function RegisterPage() {
       if (err instanceof MarketplaceAuthError) {
         setRegisterErrorCode(err.code);
       }
-      setServerError(err instanceof Error ? err.message : "Ro'yxatdan o'tishda xatolik");
+      setServerError(err instanceof Error ? err.message : authText('registerError', language));
     }
   };
 
@@ -259,11 +310,11 @@ export function RegisterPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Ro'yxatdan o'tish" canonicalPath="/register" />
+      <SeoHead title={authText('register', language)} canonicalPath="/register" />
       <div className="w-full max-w-[520px] mx-auto px-4 py-12 overflow-x-hidden">
         <div className="min-w-0 p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-6">
           <div>
-            <h1 className="font-display text-3xl font-semibold">Ro'yxatdan o'tish</h1>
+            <h1 className="font-display text-3xl font-semibold">{authText('register', language)}</h1>
             <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">
               Yangi xaridor yoki hunarmand hisobini yarating.
             </p>
@@ -311,7 +362,7 @@ export function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="min-w-0">
-                <label htmlFor="reg-pass" className="block text-xs font-medium mb-1">Parol</label>
+                <label htmlFor="reg-pass" className="block text-xs font-medium mb-1">{authText('passwordLabel', language)}</label>
                 <GlowingField>
                   <input
                     id="reg-pass"
@@ -322,7 +373,7 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                    aria-label={showPassword ? authText('hidePassword', language) : authText('showPassword', language)}
                     className="absolute inset-y-0 right-0 z-10 px-3 flex items-center text-[#525866] dark:text-[#a1a7b3] hover:text-[#14171d] dark:hover:text-[#f4f4f0]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -331,7 +382,7 @@ export function RegisterPage() {
                 {errors.password && <p className="text-xs text-[#b91c1c] mt-1">{errors.password.message}</p>}
               </div>
               <div className="min-w-0">
-                <label htmlFor="reg-pass2" className="block text-xs font-medium mb-1">Parolni tasdiqlang</label>
+                <label htmlFor="reg-pass2" className="block text-xs font-medium mb-1">{authText('confirmPassword', language)}</label>
                 <GlowingField>
                   <input
                     id="reg-pass2"
@@ -342,7 +393,7 @@ export function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
-                    aria-label={showConfirmPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                    aria-label={showConfirmPassword ? authText('hidePassword', language) : authText('showPassword', language)}
                     className="absolute inset-y-0 right-0 z-10 px-3 flex items-center text-[#525866] dark:text-[#a1a7b3] hover:text-[#14171d] dark:hover:text-[#f4f4f0]"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -368,7 +419,7 @@ export function RegisterPage() {
                     to={recoveryLoginHref}
                     className="inline-flex items-center justify-center min-h-8 px-3 rounded-md bg-white dark:bg-[#171a20] border border-[#1d4e89] text-[#1d4e89] dark:text-[#7db3f5] text-xs font-medium hover:bg-[#1d4e89]/5"
                   >
-                    Kirish sahifasiga o'tish
+                    {authText('goToLoginPage', language)}
                   </Link>
                 )}
               </div>
@@ -380,12 +431,12 @@ export function RegisterPage() {
               className="w-full min-h-11 rounded-md bg-[#1d4e89] hover:bg-[#153b68] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{isSubmitting ? 'Yaratilmoqda...' : "Ro'yxatdan o'tish"}</span>
+              <span>{isSubmitting ? authText('creating', language) : authText('register', language)}</span>
             </button>
           </form>
 
           <p className="text-xs text-center text-[#525866] dark:text-[#a1a7b3]">
-            Hisobingiz bormi? <Link to={loginHref} className="text-[#1d4e89] hover:underline">Kirish</Link>
+            {authText('haveAccount', language)} <Link to={loginHref} className="text-[#1d4e89] hover:underline">{authText('signIn', language)}</Link>
           </p>
         </div>
       </div>
@@ -394,6 +445,7 @@ export function RegisterPage() {
 }
 
 export function ForgotPasswordPage() {
+  const { language } = useLanguage();
   const { requestOtpChallenge } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -430,10 +482,10 @@ export function ForgotPasswordPage() {
 
   return (
     <PublicLayout>
-      <SeoHead title="Parolni tiklash" canonicalPath="/forgot-password" />
+      <SeoHead title={authText('resetTitle', language)} canonicalPath="/forgot-password" />
       <div className="w-full max-w-[460px] mx-auto px-4 py-12 overflow-x-hidden">
         <div className="min-w-0 p-6 sm:p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
-          <h1 className="font-display text-3xl font-semibold">Parolni tiklash</h1>
+          <h1 className="font-display text-3xl font-semibold">{authText('resetTitle', language)}</h1>
           <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">
             Ro'yxatdan o'tgan email manzilingizni kiriting — 6 xonali tasdiqlash kodini yuboramiz.
           </p>
@@ -473,7 +525,7 @@ export function ForgotPasswordPage() {
           </form>
           <p className="text-xs text-center text-[#525866] dark:text-[#a1a7b3]">
             <Link to="/login" className="text-[#1d4e89] dark:text-[#4b83c9] hover:underline">
-              Kirish sahifasiga qaytish
+              {authText('backToLoginPage', language)}
             </Link>
           </p>
         </div>
@@ -483,6 +535,7 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
+  const { language } = useLanguage();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [done, setDone] = useState(false);
@@ -509,7 +562,7 @@ export function ResetPasswordPage() {
 
       const res = await resetPasswordViaSupabase({ resetToken, password });
       if (!res.ok) {
-        setError(res.error || 'Parolni yangilab bo‘lmadi. Qayta OTP tasdiqlang.');
+        setError(res.error || authText('resetFailed', language));
         return;
       }
 
@@ -547,7 +600,7 @@ export function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                aria-label={showPassword ? authText('hidePassword', language) : authText('showPassword', language)}
                 className="absolute inset-y-0 right-0 z-10 px-3 flex items-center text-[#525866] dark:text-[#a1a7b3] hover:text-[#14171d] dark:hover:text-[#f4f4f0]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -560,7 +613,7 @@ export function ResetPasswordPage() {
             )}
             {done && (
               <p className="text-xs text-[#15803d] dark:text-[#4ade80]">
-                Parol muvaffaqiyatli yangilandi. <Link to="/login" className="underline">Tizimga kirish</Link>
+                {authText('passwordUpdated', language)} <Link to="/login" className="underline">{authText('loginTitle', language)}</Link>
               </p>
             )}
             <button
@@ -569,7 +622,7 @@ export function ResetPasswordPage() {
               className="w-full min-h-10 rounded-md bg-[#1d4e89] hover:bg-[#153b68] disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-all active:scale-95"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              <span>{submitting ? 'Saqlanmoqda...' : 'Parolni saqlash'}</span>
+              <span>{submitting ? authText('saving', language) : authText('savePassword', language)}</span>
             </button>
           </form>
         </div>
@@ -579,6 +632,7 @@ export function ResetPasswordPage() {
 }
 
 export function VerifyEmailPage() {
+  const { language } = useLanguage();
   const { refreshData } = useMarketplace();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -625,6 +679,7 @@ export function VerifyEmailPage() {
 }
 
 export function AuthCallbackPage() {
+  const { language } = useLanguage();
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
 
