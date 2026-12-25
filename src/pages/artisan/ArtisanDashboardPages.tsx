@@ -178,6 +178,16 @@ function formatDateByLang(value: string, lang: string): string {
   }).format(d);
 }
 
+function localizeWorkshopName(name: string, lang: string): string {
+  if (lang === 'en') {
+    return name.replace(/\bustaxonasi\b/gi, 'Workshop').trim();
+  }
+  if (lang === 'ru') {
+    return name.replace(/\bustaxonasi\b/gi, 'мастерская').trim();
+  }
+  return name;
+}
+
 function getArtisanNav(lang: string): SidebarNavItem[] {
   const key = lang === 'en' || lang === 'ru' ? lang : 'uz';
   const labels = ARTISAN_NAV_LABELS[key];
@@ -233,7 +243,7 @@ export function ArtisanOverviewPage() {
   return (
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
-      breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / ${shop?.shopName ?? artisan.fullName}`}
+      breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / ${localizeWorkshopName(shop?.shopName ?? artisan.fullName, language)}`}
       navItems={getArtisanNav(language)}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
@@ -241,7 +251,7 @@ export function ArtisanOverviewPage() {
       <div className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold">{shop?.shopName ?? artisan.fullName}</h1>
+            <h1 className="font-display text-3xl font-semibold">{localizeWorkshopName(shop?.shopName ?? artisan.fullName, language)}</h1>
             <p className="text-sm text-[#525866] dark:text-[#a1a7b3] mt-1">
               {artisan.craftSpecialty} · {artisan.region}, {artisan.district}
             </p>
@@ -1305,7 +1315,7 @@ export function ArtisanProductDetailPage() {
             </div>
 
             <div className="p-5 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-2 text-xs">
-              <p><strong>Do'kon:</strong> {shop?.shopName ?? artisan.fullName}</p>
+              <p><strong>Do'kon:</strong> {localizeWorkshopName(shop?.shopName ?? artisan.fullName, language)}</p>
               <p><strong>Kategoriya:</strong> {category?.name ?? product.categoryId}</p>
               <p><strong>Mavjudligi:</strong> {product.madeToOrder ? 'Buyurtma asosida' : `Omborda: ${product.stockQuantity} dona`}</p>
               <p><strong>Tayyorlash muddati:</strong> {product.leadTimeText || `${product.productionDays} kun`}</p>
