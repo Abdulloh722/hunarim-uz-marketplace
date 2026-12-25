@@ -208,3 +208,14 @@ if (clientEnv.isProduction && clientEnv.errors.length > 0 && typeof console !== 
     `[hunarim.uz] Missing or invalid public environment variables: ${clientEnv.errors.join(' ')}`
   );
 }
+
+export const DEFAULT_APP_URL = 'https://hunarim.uz';
+
+export function normalizeAppUrl(url?: string | null): string {
+  const raw = (url || DEFAULT_APP_URL).trim();
+  return raw.replace(/\/+$/, '') || DEFAULT_APP_URL;
+}
+
+export function getAppBaseUrl(): string {
+  return normalizeAppUrl(clientEnv.appUrl || DEFAULT_APP_URL);
+}

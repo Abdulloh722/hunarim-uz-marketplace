@@ -9,6 +9,7 @@ import {
   fetchPublicCatalogFromSupabase,
   fetchUserCartFromSupabase,
   fetchUserListingsFromSupabase,
+  fetchOrdersForCurrentUserInSupabase,
   persistUserCartToSupabase,
   subscribeToPublicCatalogRealtimeUpdates,
   subscribeToUserRealtimeUpdates,
@@ -120,13 +121,14 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
     setCatalogSyncing(true);
     try {
       const isAdmin = Boolean(user && isVerifiedAdmin(user));
-      const [remoteCatalog, ownData, adminAllProducts, adminAllProfiles, adminAllOrders] = await withRequestTimeout(
+      const currentShops = loadState().shops;
+      const [remoteCatalog, ownData, adminAllProducts, adminAllProfiles, remoteOrders] = await withRequestTimeout(
         Promise.all([
           fetchPublicCatalogFromSupabase(),
           user ? fetchUserListingsFromSupabase(user.id) : Promise.resolve(null),
           isAdmin ? fetchPendingListingsForAdminInSupabase() : Promise.resolve(null as Product[] | null),
           isAdmin ? fetchAllProfilesForAdminInSupabase() : Promise.resolve(null as Profile[] | null),
-          isAdmin ? fetchAllOrdersForAdminInSupabase() : Promise.resolve(null as Order[] | null),
+          user ? fetchOrdersForCurrentUserInSupabase(currentShops) : Promise.resolve(null as Order[] | null),
         ]),
         12000,
         "Serverdan ma'lumotlarni yuklash vaqti tugadi. Qayta urinib ko'ring."
@@ -176,9 +178,9 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
         remoteSyncSucceeded: Boolean(remoteCatalog),
       });
 
-      if (adminAllOrders && adminAllOrders.length > 0) {
+      if (remoteOrders && remoteOrders.length > 0) {
         const shopByArtisan = new Map(nextShops.map((s) => [s.artisanId, s.shopName]));
-        const enrichedOrders = adminAllOrders.map((ord) => ({
+        const enrichedOrders = (remoteOrders as Order[]).map((ord) => ({
           ...ord,
           shopName: shopByArtisan.get(ord.artisanId) ?? ord.shopName,
         }));

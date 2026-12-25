@@ -368,7 +368,7 @@ export async function fetchAllProfilesForAdminInSupabase(): Promise<Profile[] | 
   }
 }
 
-export async function fetchAllOrdersForAdminInSupabase(
+export async function fetchOrdersForCurrentUserInSupabase(
   shops: ArtisanShop[] = []
 ): Promise<Order[] | null> {
   const supabase = getSupabaseClient();
@@ -1407,3 +1407,4 @@ export async function resetPasswordViaSupabase(input: {
     return { ok: false, error: 'Tarmoq xatoligi. Qayta urinib ko‘ring.' };
   }
 }
+export const fetchAllOrdersForAdminInSupabase = fetchOrdersForCurrentUserInSupabase;
