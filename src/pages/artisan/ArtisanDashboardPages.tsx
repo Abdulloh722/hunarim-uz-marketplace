@@ -27,6 +27,7 @@ import {
 import { SeoHead } from '../../components/ui/SeoHead';
 import { StatusLabel } from '../../components/ui/StatusLabel';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useToast } from '../../context/ToastContext';
 import { marketplaceService } from '../../services/marketplaceService';
@@ -56,20 +57,100 @@ import {
 } from '../../utils/marketplaceLogic';
 import { getDistrictsForRegion } from '../../utils/uzbekistanLocations';
 
-const ARTISAN_NAV: SidebarNavItem[] = [
-  { label: 'Boshqaruv paneli', to: '/artisan', end: true },
-  { label: "Mening e'lonlarim", to: '/dashboard/listings' },
-  { label: "E'lon joylashtirish", to: '/dashboard/listings/new' },
-  { label: 'Hunarmand profili', to: '/dashboard/onboarding' },
-  { label: 'Tasdiqlash', to: '/artisan/verification' },
-  { label: "Do'konim", to: '/artisan/shop' },
-  { label: 'Buyurtmalar', to: '/artisan/orders' },
-  { label: 'Xabarlar', to: '/artisan/messages' },
-  { label: 'Sharhlar', to: '/artisan/reviews' },
-  { label: 'Tahlillar', to: '/artisan/analytics' },
-  { label: 'Daromadlar', to: '/artisan/earnings' },
-  { label: 'Profil va sozlamalar', to: '/artisan/profile' },
-];
+const ARTISAN_NAV_LABELS = {
+  uz: [
+    'Boshqaruv paneli',
+    "Mening e'lonlarim",
+    "E'lon joylashtirish",
+    'Hunarmand profili',
+    'Tasdiqlash',
+    "Do'konim",
+    'Buyurtmalar',
+    'Xabarlar',
+    'Sharhlar',
+    'Tahlillar',
+    'Daromadlar',
+    'Profil va sozlamalar',
+  ],
+  en: [
+    'Dashboard',
+    'My Listings',
+    'Post Listing',
+    'Artisan Profile',
+    'Verification',
+    'My Shop',
+    'Orders',
+    'Messages',
+    'Reviews',
+    'Analytics',
+    'Earnings',
+    'Profile & Settings',
+  ],
+  ru: [
+    'Панель управления',
+    'Мои объявления',
+    'Добавить объявление',
+    'Профиль мастера',
+    'Верификация',
+    'Мой магазин',
+    'Заказы',
+    'Сообщения',
+    'Отзывы',
+    'Аналитика',
+    'Доходы',
+    'Профиль и настройки',
+  ],
+} as const;
+
+const ARTISAN_OVERVIEW_COPY = {
+  uz: {
+    productsCount: 'Mahsulotlar soni',
+    orders: 'Buyurtmalar',
+    netEarnings: 'Sof daromad',
+    avgRating: "O'rtacha baho",
+    recentOrders: "So'nggi buyurtmalar",
+    viewAll: 'Barchasi',
+    noOrders: 'Hozircha buyurtmalar kelib tushmagan.',
+  },
+  en: {
+    productsCount: 'Products',
+    orders: 'Orders',
+    netEarnings: 'Net Earnings',
+    avgRating: 'Average Rating',
+    recentOrders: 'Recent Orders',
+    viewAll: 'View All',
+    noOrders: 'No orders received yet.',
+  },
+  ru: {
+    productsCount: 'Товары',
+    orders: 'Заказы',
+    netEarnings: 'Чистый доход',
+    avgRating: 'Средний рейтинг',
+    recentOrders: 'Последние заказы',
+    viewAll: 'Все',
+    noOrders: 'Заказов пока нет.',
+  },
+} as const;
+
+function getArtisanNav(lang: string): SidebarNavItem[] {
+  const key = lang === 'en' || lang === 'ru' ? lang : 'uz';
+  const labels = ARTISAN_NAV_LABELS[key];
+  const routes: Array<{ to: string; end?: boolean }> = [
+    { to: '/artisan', end: true },
+    { to: '/dashboard/listings' },
+    { to: '/dashboard/listings/new' },
+    { to: '/dashboard/onboarding' },
+    { to: '/artisan/verification' },
+    { to: '/artisan/shop' },
+    { to: '/artisan/orders' },
+    { to: '/artisan/messages' },
+    { to: '/artisan/reviews' },
+    { to: '/artisan/analytics' },
+    { to: '/artisan/earnings' },
+    { to: '/artisan/profile' },
+  ];
+  return routes.map((r, i) => ({ label: labels[i], ...r }));
+}
 
 function useCurrentArtisan() {
   const { user } = useAuth();
@@ -80,10 +161,12 @@ function useCurrentArtisan() {
 }
 
 export function ArtisanOverviewPage() {
+  const { language } = useLanguage();
+  const copy = ARTISAN_OVERVIEW_COPY[language === 'en' || language === 'ru' ? language : 'uz'];
   const { artisan, shop, data } = useCurrentArtisan();
   if (!artisan) {
     return (
-      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Boshlash" navItems={ARTISAN_NAV}>
+      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Boshlash" navItems={getArtisanNav(language)}>
         <div className="p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-3xl font-semibold">Ustaxona profilini yakunlang</h1>
           <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">
@@ -105,7 +188,7 @@ export function ArtisanOverviewPage() {
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
       breadcrumb={`Ustaxona / ${shop?.shopName ?? artisan.fullName}`}
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
       <SeoHead title="Hunarmand boshqaruv paneli" />
@@ -131,10 +214,10 @@ export function ArtisanOverviewPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Mahsulotlar soni', value: String(myProducts.length) },
-            { label: 'Buyurtmalar', value: String(myOrders.length) },
-            { label: 'Sof daromad', value: formatUZS(earnings.netUzs) },
-            { label: "O'rtacha baho", value: `${artisan.ratingAvg.toFixed(1)} / 5` },
+            { label: copy.productsCount, value: String(myProducts.length) },
+            { label: copy.orders, value: String(myOrders.length) },
+            { label: copy.netEarnings, value: formatUZS(earnings.netUzs) },
+            { label: copy.avgRating, value: `${artisan.ratingAvg.toFixed(1)} / 5` },
           ].map((stat) => (
             <div key={stat.label} className="p-4 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36]">
               <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">{stat.label}</p>
@@ -145,11 +228,11 @@ export function ArtisanOverviewPage() {
 
         <div className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold">So'nggi buyurtmalar</h2>
-            <Link to="/artisan/orders" className="text-xs text-[#1d4e89] hover:underline">Barchasi</Link>
+            <h2 className="text-base font-semibold">{copy.recentOrders}</h2>
+            <Link to="/artisan/orders" className="text-xs text-[#1d4e89] hover:underline">{copy.viewAll}</Link>
           </div>
           {myOrders.length === 0 ? (
-            <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">Hozircha buyurtmalar kelib tushmagan.</p>
+            <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">{copy.noOrders}</p>
           ) : (
             <div className="divide-y divide-[#e4e2da] dark:divide-[#272c36] text-sm">
               {myOrders.slice(0, 5).map((order) => (
@@ -180,6 +263,7 @@ export function ArtisanOverviewPage() {
 }
 
 export function ArtisanOnboardingPage() {
+  const { language } = useLanguage();
   const { user, refreshUser } = useAuth();
   const { artisan, shop, data } = useCurrentArtisan();
   const { refreshData } = useMarketplace();
@@ -313,7 +397,7 @@ export function ArtisanOnboardingPage() {
     <DashboardLayout
       workspaceTitle={user.role === 'artisan' ? 'Hunarmand paneli' : 'Kabinet'}
       breadcrumb="Kabinet / Hunarmand profilini to'ldirish"
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
     >
       <SeoHead title="Hunarmand profilini to'ldirish" />
       <div className="max-w-[780px] space-y-6">
@@ -594,6 +678,7 @@ export function ArtisanOnboardingPage() {
 }
 
 export function ArtisanVerificationPage() {
+  const { language } = useLanguage();
   const { user, artisan, data } = useCurrentArtisan();
   const { refreshData } = useMarketplace();
   const [docType, setDocType] = useState('Hunarmand uyushmasi guvohnomasi');
@@ -633,7 +718,7 @@ export function ArtisanVerificationPage() {
   };
 
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Tasdiqlash" navItems={ARTISAN_NAV}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Tasdiqlash" navItems={getArtisanNav(language)}>
       <SeoHead title="Hunarmandni tasdiqlash" />
       <div className="max-w-[760px] space-y-6">
         <div className="flex items-center justify-between gap-4">
@@ -713,6 +798,7 @@ export function ArtisanVerificationPage() {
 }
 
 export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean }) {
+  const { language } = useLanguage();
   const { artisan, shop } = useCurrentArtisan();
   if (!artisan || !shop) return <ArtisanOnboardingPage />;
   if (editMode) return <ArtisanOnboardingPage />;
@@ -721,7 +807,7 @@ export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
       breadcrumb="Ustaxona / Do'konim"
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
       primaryAction={{ label: "Do'konni tahrirlash", to: '/artisan/shop/edit' }}
     >
       <SeoHead title={shop.shopName} />
@@ -743,6 +829,7 @@ export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean
 }
 
 export function ArtisanProductsPage() {
+  const { language } = useLanguage();
   const { user, artisan, shop, data } = useCurrentArtisan();
   const { catalogSyncing, syncError, refreshData } = useMarketplace();
   const { showToast } = useToast();
@@ -809,7 +896,7 @@ export function ArtisanProductsPage() {
     <DashboardLayout
       workspaceTitle={user.role === 'artisan' ? 'Hunarmand paneli' : 'Kabinet'}
       breadcrumb="Kabinet / Mening e'lonlarim"
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
       <SeoHead title="Mening e'lonlarim" />
@@ -985,6 +1072,7 @@ export function ArtisanProductsPage() {
 }
 
 export function ArtisanProductDetailPage() {
+  const { language } = useLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, artisan, shop, data } = useCurrentArtisan();
@@ -1001,7 +1089,7 @@ export function ArtisanProductDetailPage() {
       <DashboardLayout
         workspaceTitle={user.role === 'artisan' ? 'Hunarmand paneli' : 'Kabinet'}
         breadcrumb="Mening e'lonlarim / Topilmadi"
-        navItems={ARTISAN_NAV}
+        navItems={getArtisanNav(language)}
       >
         <div className="p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-2xl font-semibold">E'lon topilmadi</h1>
@@ -1072,7 +1160,7 @@ export function ArtisanProductDetailPage() {
     <DashboardLayout
       workspaceTitle={user.role === 'artisan' ? 'Hunarmand paneli' : 'Kabinet'}
       breadcrumb={`Mening e'lonlarim / ${product.name}`}
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
     >
       <SeoHead title={product.name} />
       <div className="space-y-6">
@@ -1194,6 +1282,7 @@ const DELIVERY_OPTION_LIST: Array<{ id: DeliveryMethod; label: string }> = [
 ];
 
 export function ArtisanProductFormPage() {
+  const { language } = useLanguage();
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -1244,7 +1333,7 @@ export function ArtisanProductFormPage() {
       <DashboardLayout
         workspaceTitle={user.role === 'artisan' ? 'Hunarmand paneli' : 'Kabinet'}
         breadcrumb="Mening e'lonlarim / Yangi e'lon"
-        navItems={ARTISAN_NAV}
+        navItems={getArtisanNav(language)}
       >
         <PageLoadingSpinner label="Hunarmand profili tekshirilmoqda..." />
       </DashboardLayout>
@@ -1261,7 +1350,7 @@ export function ArtisanProductFormPage() {
       <DashboardLayout
         workspaceTitle="Hunarmand paneli"
         breadcrumb="Mening e'lonlarim / Topilmadi"
-        navItems={ARTISAN_NAV}
+        navItems={getArtisanNav(language)}
       >
         <div className="p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-2xl font-semibold">E'lon topilmadi</h1>
@@ -1334,7 +1423,7 @@ export function ArtisanProductFormPage() {
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
       breadcrumb={existing ? "Mening e'lonlarim / Tahrirlash" : "Mening e'lonlarim / Yangi e'lon"}
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
     >
       <SeoHead title={existing ? "E'lonni tahrirlash" : "Yangi e'lon joylashtirish"} />
       <div className="max-w-[820px] space-y-6">
@@ -1643,12 +1732,13 @@ export function ArtisanProductFormPage() {
 }
 
 export function ArtisanOrdersPage() {
+  const { language } = useLanguage();
   const { artisan, data } = useCurrentArtisan();
   if (!artisan) return null;
   const orders = data.orders.filter((o) => o.artisanId === artisan.id);
   const [modalOrder, setModalOrder] = useState<Order | null>(null);
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtmalar" navItems={ARTISAN_NAV}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtmalar" navItems={getArtisanNav(language)}>
       <SeoHead title="Ustaxona buyurtmalari" />
       <h1 className="font-display text-3xl font-semibold mb-6">Kiruvchi buyurtmalar ({orders.length})</h1>
       <div className="space-y-4">
@@ -1697,6 +1787,7 @@ export function ArtisanOrdersPage() {
 }
 
 export function ArtisanOrderDetailPage() {
+  const { language } = useLanguage();
   const { id } = useParams();
   const { artisan, data } = useCurrentArtisan();
   const { refreshData } = useMarketplace();
@@ -1705,7 +1796,7 @@ export function ArtisanOrderDetailPage() {
   const order = data.orders.find((o) => o.id === id && o.artisanId === artisan.id);
   if (!order) {
     return (
-      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtma" navItems={ARTISAN_NAV}>
+      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtma" navItems={getArtisanNav(language)}>
         <p className="text-sm">Buyurtma topilmadi.</p>
       </DashboardLayout>
     );
@@ -1716,7 +1807,7 @@ export function ArtisanOrderDetailPage() {
   ).filter((s) => canArtisanTransitionOrder(order.status, s));
 
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`Buyurtmalar / ${order.orderNumber}`} navItems={ARTISAN_NAV}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`Buyurtmalar / ${order.orderNumber}`} navItems={getArtisanNav(language)}>
       <SeoHead title={`Buyurtma ${order.orderNumber}`} />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1769,6 +1860,7 @@ export function ArtisanOrderDetailPage() {
 }
 
 export function ArtisanMessagesPage() {
+  const { language } = useLanguage();
   const { user, artisan, data } = useCurrentArtisan();
   const { refreshData } = useMarketplace();
   const [selectedId, setSelectedId] = useState('');
@@ -1797,7 +1889,7 @@ export function ArtisanMessagesPage() {
   };
 
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Xabarlar" navItems={ARTISAN_NAV}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Xabarlar" navItems={getArtisanNav(language)}>
       <SeoHead title="Xaridorlar bilan xabarlar" />
       <h1 className="font-display text-3xl font-semibold mb-6">Xabarlar</h1>
       {convs.length === 0 ? (
@@ -1845,6 +1937,7 @@ export function ArtisanMessagesPage() {
 }
 
 export function ArtisanReviewsAndAnalyticsPage({ mode }: { mode: 'reviews' | 'analytics' | 'earnings' }) {
+  const { language } = useLanguage();
   const { artisan, data } = useCurrentArtisan();
   if (!artisan) return null;
 
@@ -1857,7 +1950,7 @@ export function ArtisanReviewsAndAnalyticsPage({ mode }: { mode: 'reviews' | 'an
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
       breadcrumb={`Ustaxona / ${mode === 'reviews' ? 'Sharhlar' : mode === 'analytics' ? 'Tahlillar' : 'Daromadlar'}`}
-      navItems={ARTISAN_NAV}
+      navItems={getArtisanNav(language)}
     >
       <SeoHead title="Ustaxona tahlillari" />
       {mode === 'reviews' && (
