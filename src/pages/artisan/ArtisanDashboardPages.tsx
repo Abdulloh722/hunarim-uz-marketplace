@@ -132,6 +132,52 @@ const ARTISAN_OVERVIEW_COPY = {
   },
 } as const;
 
+const WORKSHOP_PREFIX = {
+  uz: 'Ustaxona',
+  en: 'Workshop',
+  ru: 'Мастерская',
+} as const;
+
+const VERIFICATION_PREFIX = {
+  uz: 'Tasdiqlash',
+  en: 'Verification',
+  ru: 'Верификация',
+} as const;
+
+const VERIFICATION_LABEL_MAP = {
+  en: {
+    'Yuborilmagan': 'Not submitted',
+    'Tekshirilmoqda': 'Under review',
+    'Tasdiqlangan': 'Verified',
+    'Rad etilgan': 'Rejected',
+  },
+  ru: {
+    'Yuborilmagan': 'Не отправлена',
+    'Tekshirilmoqda': 'На проверке',
+    'Tasdiqlangan': 'Подтверждена',
+    'Rad etilgan': 'Отклонена',
+  },
+} as const;
+
+function getVerificationLabelByLang(status: Parameters<typeof getVerificationStatusLabel>[0], lang: string): string {
+  const base = getVerificationStatusLabel(status);
+  if (lang === 'en' || lang === 'ru') {
+    return VERIFICATION_LABEL_MAP[lang][base as keyof (typeof VERIFICATION_LABEL_MAP)['en']] ?? base;
+  }
+  return base;
+}
+
+function formatDateByLang(value: string, lang: string): string {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return formatDateUz(value);
+  const locale = lang === 'en' ? 'en-US' : lang === 'ru' ? 'ru-RU' : 'uz-UZ';
+  return new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(d);
+}
+
 function getArtisanNav(lang: string): SidebarNavItem[] {
   const key = lang === 'en' || lang === 'ru' ? lang : 'uz';
   const labels = ARTISAN_NAV_LABELS[key];
@@ -166,7 +212,7 @@ export function ArtisanOverviewPage() {
   const { artisan, shop, data } = useCurrentArtisan();
   if (!artisan) {
     return (
-      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Boshlash" navItems={getArtisanNav(language)}>
+      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Boshlash`} navItems={getArtisanNav(language)}>
         <div className="p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
           <h1 className="font-display text-3xl font-semibold">Ustaxona profilini yakunlang</h1>
           <p className="text-sm text-[#525866] dark:text-[#a1a7b3]">
@@ -187,7 +233,7 @@ export function ArtisanOverviewPage() {
   return (
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
-      breadcrumb={`Ustaxona / ${shop?.shopName ?? artisan.fullName}`}
+      breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / ${shop?.shopName ?? artisan.fullName}`}
       navItems={getArtisanNav(language)}
       primaryAction={{ label: "E'lon joylashtirish", to: '/dashboard/listings/new' }}
     >
@@ -201,7 +247,7 @@ export function ArtisanOverviewPage() {
             </p>
           </div>
           <StatusLabel
-            label={`Tasdiqlash: ${getVerificationStatusLabel(artisan.verificationStatus)}`}
+            label={`${VERIFICATION_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']}: ${getVerificationLabelByLang(artisan.verificationStatus, language)}`}
             tone={
               artisan.verificationStatus === 'approved'
                 ? 'success'
@@ -242,7 +288,7 @@ export function ArtisanOverviewPage() {
                       {order.orderNumber}
                     </Link>
                     <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">
-                      {order.customerName} · {formatDateUz(order.createdAt)}
+                      {order.customerName} · {formatDateByLang(order.createdAt, language)}
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
@@ -718,13 +764,13 @@ export function ArtisanVerificationPage() {
   };
 
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Tasdiqlash" navItems={getArtisanNav(language)}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Tasdiqlash`} navItems={getArtisanNav(language)}>
       <SeoHead title="Hunarmandni tasdiqlash" />
       <div className="max-w-[760px] space-y-6">
         <div className="flex items-center justify-between gap-4">
           <h1 className="font-display text-3xl font-semibold">Hunarmandlikni tasdiqlash</h1>
           <StatusLabel
-            label={getVerificationStatusLabel(artisan.verificationStatus)}
+            label={getVerificationLabelByLang(artisan.verificationStatus, language)}
             tone={
               artisan.verificationStatus === 'approved'
                 ? 'success'
@@ -785,7 +831,7 @@ export function ArtisanVerificationPage() {
                   {v.rejectionReason && <p className="text-[#b91c1c] mt-0.5">Sabab: {v.rejectionReason}</p>}
                 </div>
                 <StatusLabel
-                  label={getVerificationStatusLabel(v.status)}
+                  label={getVerificationLabelByLang(v.status, language)}
                   tone={v.status === 'approved' ? 'success' : v.status === 'rejected' ? 'danger' : 'warning'}
                 />
               </div>
@@ -806,7 +852,7 @@ export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean
   return (
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
-      breadcrumb="Ustaxona / Do'konim"
+      breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Do'konim`}
       navItems={getArtisanNav(language)}
       primaryAction={{ label: "Do'konni tahrirlash", to: '/artisan/shop/edit' }}
     >
@@ -979,7 +1025,7 @@ export function ArtisanProductsPage() {
                 cat?.name ?? 'Hunarmandchilik',
                 p.madeToOrder ? 'Buyurtma asosida' : `Omborda: ${p.stockQuantity} dona`,
                 p.leadTimeText || '',
-                formatDateUz(p.createdAt),
+                formatDateByLang(p.createdAt, language),
               ].filter(Boolean);
 
               return (
@@ -1266,7 +1312,7 @@ export function ArtisanProductDetailPage() {
               <p><strong>Yetkazib berish:</strong> {formatDeliveryOptionsLabel(product.deliveryOptions)}</p>
               {product.materials && <p><strong>Materiallar:</strong> {product.materials}</p>}
               {product.dimensions && <p><strong>O'lchamlar:</strong> {product.dimensions}</p>}
-              <p><strong>Joylashtirilgan:</strong> <span className="font-mono-tabular">{formatDateUz(product.createdAt)}</span></p>
+              <p><strong>Joylashtirilgan:</strong> <span className="font-mono-tabular">{formatDateByLang(product.createdAt, language)}</span></p>
             </div>
           </div>
         </div>
@@ -1738,7 +1784,7 @@ export function ArtisanOrdersPage() {
   const orders = data.orders.filter((o) => o.artisanId === artisan.id);
   const [modalOrder, setModalOrder] = useState<Order | null>(null);
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtmalar" navItems={getArtisanNav(language)}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Buyurtmalar`} navItems={getArtisanNav(language)}>
       <SeoHead title="Ustaxona buyurtmalari" />
       <h1 className="font-display text-3xl font-semibold mb-6">Kiruvchi buyurtmalar ({orders.length})</h1>
       <div className="space-y-4">
@@ -1752,7 +1798,7 @@ export function ArtisanOrdersPage() {
               <div>
                 <p className="font-mono-tabular text-sm font-semibold">{order.orderNumber}</p>
                 <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">
-                  {order.customerName} · {order.deliveryRegion} · {formatDateUz(order.createdAt)}
+                  {order.customerName} · {order.deliveryRegion} · {formatDateByLang(order.createdAt, language)}
                 </p>
               </div>
               <div className="flex items-center gap-4">
@@ -1796,7 +1842,7 @@ export function ArtisanOrderDetailPage() {
   const order = data.orders.find((o) => o.id === id && o.artisanId === artisan.id);
   if (!order) {
     return (
-      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Buyurtma" navItems={getArtisanNav(language)}>
+      <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Buyurtma`} navItems={getArtisanNav(language)}>
         <p className="text-sm">Buyurtma topilmadi.</p>
       </DashboardLayout>
     );
@@ -1889,7 +1935,7 @@ export function ArtisanMessagesPage() {
   };
 
   return (
-    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb="Ustaxona / Xabarlar" navItems={getArtisanNav(language)}>
+    <DashboardLayout workspaceTitle="Hunarmand paneli" breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / Xabarlar`} navItems={getArtisanNav(language)}>
       <SeoHead title="Xaridorlar bilan xabarlar" />
       <h1 className="font-display text-3xl font-semibold mb-6">Xabarlar</h1>
       {convs.length === 0 ? (
@@ -1949,7 +1995,7 @@ export function ArtisanReviewsAndAnalyticsPage({ mode }: { mode: 'reviews' | 'an
   return (
     <DashboardLayout
       workspaceTitle="Hunarmand paneli"
-      breadcrumb={`Ustaxona / ${mode === 'reviews' ? 'Sharhlar' : mode === 'analytics' ? 'Tahlillar' : 'Daromadlar'}`}
+      breadcrumb={`${WORKSHOP_PREFIX[language === 'en' || language === 'ru' ? language : 'uz']} / ${mode === 'reviews' ? (language === 'en' ? 'Reviews' : language === 'ru' ? 'Отзывы' : 'Sharhlar') : mode === 'analytics' ? (language === 'en' ? 'Analytics' : language === 'ru' ? 'Аналитика' : 'Tahlillar') : (language === 'en' ? 'Earnings' : language === 'ru' ? 'Доходы' : 'Daromadlar')}`}
       navItems={getArtisanNav(language)}
     >
       <SeoHead title="Ustaxona tahlillari" />
