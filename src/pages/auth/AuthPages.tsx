@@ -69,7 +69,7 @@ const AUTH_COPY = {
   creating: { uz: 'Yaratilmoqda...', en: 'Creating...', ru: 'Создание...' },
   haveAccount: { uz: 'Hisobingiz bormi?', en: 'Already have an account?', ru: 'Уже есть аккаунт?' },
   resetTitle: { uz: 'Parolni tiklash', en: 'Reset password', ru: 'Восстановление пароля' },
-  backToLoginPage: { uz: "{authText('backToLoginPage', language)}", en: 'Back to sign-in page', ru: 'Вернуться ко входу' },
+  backToLoginPage: { uz: "Kirish sahifasiga qaytish", en: 'Back to sign-in page', ru: 'Вернуться ко входу' },
   resetFailed: {
     uz: 'Parolni yangilab bo‘lmadi. Qayta OTP tasdiqlang.',
     en: 'Could not update password. Verify OTP again.',
