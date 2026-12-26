@@ -250,13 +250,44 @@ export function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Gallery */}
           <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-24">
-            <div className="aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36]">
+            <div
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (product.images.length <= 1) return;
+                if (e.key === 'ArrowLeft') setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1));
+                if (e.key === 'ArrowRight') setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1));
+              }}
+              className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36] focus:outline-none"
               <CraftImage
                 src={product.images[activeImageIdx] ?? product.images[0]}
                 alt={product.name}
                 fallbackLabel={product.name}
                 className="w-full h-full object-cover"
-              />
+                />
+              </div>
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1))}
+                    aria-label={language === 'en' ? 'Previous image' : language === 'ru' ? 'Предыдущее фото' : 'Oldingi rasm'}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 dark:bg-[#171a20]/90 text-[#111318] dark:text-white border border-black/10 dark:border-white/15 flex items-center justify-center shadow transition hover:scale-105"
+                  >
+                    &lt;
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1))}
+                    aria-label={language === 'en' ? 'Next image' : language === 'ru' ? 'Следующее фото' : 'Keyingi rasm'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 dark:bg-[#171a20]/90 text-[#111318] dark:text-white border border-black/10 dark:border-white/15 flex items-center justify-center shadow transition hover:scale-105"
+                  >
+                    &gt;
+                  </button>
+                  <span className="absolute right-3 bottom-3 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-xs font-mono-tabular">
+                    {activeImageIdx + 1}/{product.images.length}
+                  </span>
+                </>
+              )}
             </div>
             {product.images.length > 1 && (
               <div className="flex gap-3">
