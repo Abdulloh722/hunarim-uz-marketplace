@@ -120,14 +120,18 @@ function getAdminNav(lang: string): SidebarNavItem[] {
 }
 
 function formatAdminDate(iso: string, lang: string): string {
-  const locale = lang === 'en' ? 'en-US' : lang === 'ru' ? 'ru-RU' : 'uz-UZ';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return formatDateUz(iso);
-  return new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  if (lang === 'en' || lang === 'ru') {
+    const locale = lang === 'en' ? 'en-US' : 'ru-RU';
+    return new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  }
+  const monthsUz = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+  return `${date.getDate()} ${monthsUz[date.getMonth()]}, ${date.getFullYear()}`;
 }
 
 export function AdminOverviewPage() {
@@ -153,14 +157,14 @@ export function AdminOverviewPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Foydalanuvchilar', value: data.profiles.length },
-            { label: 'Hunarmandlar', value: data.artisans.length },
+            { label: adminText('usersLabel', language), value: data.profiles.length },
+            { label: adminText('artisansLabel', language), value: data.artisans.length },
             { label: 'Tasdiqlash kutayotgan', value: pendingProducts + pendingVerifications },
-            { label: 'Sotuvdagi mahsulotlar', value: `${publishedProducts} / ${data.products.length}` },
-            { label: 'Jami buyurtmalar', value: data.orders.length },
-            { label: 'Savdo hajmi', value: formatUZS(salesVolume) },
+            { label: adminText('publishedProductsLabel', language), value: `${publishedProducts} / ${data.products.length}` },
+            { label: adminText('totalOrdersLabel', language), value: data.orders.length },
+            { label: adminText('salesVolumeLabel', language), value: formatUZS(salesVolume) },
             { label: 'Ochiq shikoyatlar', value: data.reports.filter((r) => r.status === 'open').length },
-            { label: 'Audit yozuvlari', value: data.auditLogs.length },
+            { label: adminText('auditEntriesLabel', language), value: data.auditLogs.length },
           ].map((stat) => (
             <div key={stat.label} className="p-4 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36]">
               <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">{stat.label}</p>
@@ -424,13 +428,13 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
     };
 
     return (
-      <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Foydalanuvchilar" navItems={getAdminNav(language)}>
-        <SeoHead title="Foydalanuvchilar" />
+      <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb={adminText('navUsers', language)} navItems={getAdminNav(language)}>
+        <SeoHead title={adminText('navUsers', language)} />
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="font-display text-3xl font-semibold">
-                {selected ? selected.fullName : `Foydalanuvchilar (${data.profiles.length})`}
+                {selected ? selected.fullName : `${adminText('navUsers', language)} (${data.profiles.length})`}
               </h1>
               <p className="text-xs text-[#525866] dark:text-[#a1a7b3] mt-1">
                 {selected
