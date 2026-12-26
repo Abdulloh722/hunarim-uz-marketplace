@@ -95,6 +95,53 @@ const ADMIN_COPY = {
     en: 'No actions yet.',
     ru: 'Действий пока нет.',
   },
+
+  usersSubtitle: {
+    uz: "Ro'yxatdan o'tgan barcha foydalanuvchilar, hunarmandlar va buyurtma bergan xaridorlar",
+    en: 'All registered users, artisans, and customers who placed orders',
+    ru: 'Все зарегистрированные пользователи, мастера и покупатели с заказами',
+  },
+  userDetailsSubtitle: {
+    uz: 'Foydalanuvchi profili va hisob holati tafsilotlari',
+    en: 'User profile and account status details',
+    ru: 'Детали профиля пользователя и статуса аккаунта',
+  },
+  allUsersLink: {
+    uz: 'Barcha foydalanuvchilar',
+    en: 'All users',
+    ru: 'Все пользователи',
+  },
+  refreshLabel: {
+    uz: 'Yangilash',
+    en: 'Refresh',
+    ru: 'Обновить',
+  },
+  filterAll: { uz: 'Barchasi', en: 'All', ru: 'Все' },
+  filterArtisan: { uz: 'Hunarmand', en: 'Artisan', ru: 'Мастер' },
+  filterCustomer: { uz: 'Xaridor', en: 'Customer', ru: 'Покупатель' },
+  searchUsersPlaceholder: {
+    uz: 'Ism, email yoki telefon...',
+    en: 'Name, email, or phone...',
+    ru: 'Имя, email или телефон...',
+  },
+  searchUsersAria: {
+    uz: 'Foydalanuvchini qidirish',
+    en: 'Search users',
+    ru: 'Поиск пользователей',
+  },
+  notProvided: {
+    uz: 'Kiritilmagan',
+    en: 'Not provided',
+    ru: 'Не указано',
+  },
+  phoneLabel: { uz: 'Telefon', en: 'Phone', ru: 'Телефон' },
+  regionLabel: { uz: 'Hudud', en: 'Region', ru: 'Регион' },
+  joinedDateLabel: { uz: "Qo'shilgan sana", en: 'Joined date', ru: 'Дата регистрации' },
+  defaultRegion: {
+    uz: 'Toshkent shahri',
+    en: 'Tashkent',
+    ru: 'Ташкент',
+  },
 } as const;
 
 function adminText(key: keyof typeof ADMIN_COPY, lang: string): string {
@@ -437,9 +484,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
                 {selected ? selected.fullName : `${adminText('navUsers', language)} (${data.profiles.length})`}
               </h1>
               <p className="text-xs text-[#525866] dark:text-[#a1a7b3] mt-1">
-                {selected
-                  ? "Foydalanuvchi profili va hisob holati tafsilotlari"
-                  : "Ro'yxatdan o'tgan barcha foydalanuvchilar, hunarmandlar va buyurtma bergan xaridorlar"}
+                {selected ? adminText('userDetailsSubtitle', language) : adminText('usersSubtitle', language)}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -449,7 +494,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium text-[#1d4e89] dark:text-[#7db3f5] hover:bg-[#f3f2ee] dark:hover:bg-[#1e222a]"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  Barcha foydalanuvchilar
+                  {adminText('allUsersLink', language)}
                 </Link>
               )}
               <button
@@ -459,7 +504,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] text-xs font-medium hover:border-[#1d4e89] disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${catalogSyncing ? 'animate-spin' : ''}`} />
-                <span>Yangilash</span>
+                <span>{adminText('refreshLabel', language)}</span>
               </button>
             </div>
           </div>
@@ -468,10 +513,10 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex flex-wrap gap-1.5">
                 {([
-                  { id: 'all', label: `Barchasi (${roleCounts.all})` },
+                  { id: 'all', label: `${adminText('filterAll', language)} (${roleCounts.all})` },
                   { id: 'admin', label: `Admin (${roleCounts.admin})` },
-                  { id: 'artisan', label: `Hunarmand (${roleCounts.artisan})` },
-                  { id: 'customer', label: `Xaridor (${roleCounts.customer})` },
+                  { id: 'artisan', label: `${adminText('filterArtisan', language)} (${roleCounts.artisan})` },
+                  { id: 'customer', label: `${adminText('filterCustomer', language)} (${roleCounts.customer})` },
                 ] as const).map((tab) => (
                   <button
                     key={tab.id}
@@ -496,8 +541,8 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
                       type="search"
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
-                      placeholder="Ism, email yoki telefon..."
-                      aria-label="Foydalanuvchini qidirish"
+                      placeholder={adminText('searchUsersPlaceholder', language)}
+                      aria-label={adminText('searchUsersAria', language)}
                       className="w-full min-h-9 pl-9 pr-3 rounded-md bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] text-xs outline-none"
                     />
                   </div>
@@ -510,19 +555,19 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
             <div className="p-5 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div>
                 <p className="text-[#525866] dark:text-[#a1a7b3]">Email</p>
-                <p className="font-medium mt-0.5 break-all">{selected.email || "Kiritilmagan"}</p>
+                <p className="font-medium mt-0.5 break-all">{selected.email || adminText('notProvided', language)}</p>
               </div>
               <div>
-                <p className="text-[#525866] dark:text-[#a1a7b3]">Telefon</p>
-                <p className="font-mono-tabular font-medium mt-0.5">{selected.phone || "Kiritilmagan"}</p>
+                <p className="text-[#525866] dark:text-[#a1a7b3]">{adminText('phoneLabel', language)}</p>
+                <p className="font-mono-tabular font-medium mt-0.5">{selected.phone || adminText('notProvided', language)}</p>
               </div>
               <div>
-                <p className="text-[#525866] dark:text-[#a1a7b3]">Hudud</p>
-                <p className="font-medium mt-0.5">{selected.region || 'Toshkent shahri'}</p>
+                <p className="text-[#525866] dark:text-[#a1a7b3]">{adminText('regionLabel', language)}</p>
+                <p className="font-medium mt-0.5">{selected.region || adminText('defaultRegion', language)}</p>
               </div>
               <div>
-                <p className="text-[#525866] dark:text-[#a1a7b3]">Qo'shilgan sana</p>
-                <p className="font-mono-tabular font-medium mt-0.5">{formatDateUz(selected.createdAt)}</p>
+                <p className="text-[#525866] dark:text-[#a1a7b3]">{adminText('joinedDateLabel', language)}</p>
+                <p className="font-mono-tabular font-medium mt-0.5">{formatAdminDate(selected.createdAt, language)}</p>
               </div>
             </div>
           )}
