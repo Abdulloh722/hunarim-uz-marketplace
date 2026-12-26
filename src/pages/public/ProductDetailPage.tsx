@@ -263,8 +263,7 @@ export function ProductDetailPage() {
                 alt={product.name}
                 fallbackLabel={product.name}
                 className="w-full h-full object-cover"
-                />
-              </div>
+              />
               {product.images.length > 1 && (
                 <>
                   <button
