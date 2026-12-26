@@ -184,7 +184,7 @@ export function CheckoutPage() {
     savedAddress ? `${savedAddress.district}, ${savedAddress.streetAddress}` : ''
   );
   const [deliveryMethod] = useState<DeliveryMethod>('courier');
-  const [paymentMethod] = useState<PaymentMethod>('cash_on_delivery');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('click_sandbox');
   const [customerNote, setCustomerNote] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -531,6 +531,38 @@ export function CheckoutPage() {
             </div>
 
             {error && <p className="text-xs text-[#b91c1c] dark:text-[#f87171]">{error}</p>}
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
+                {t('checkout.paymentMethodLabel')}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(
+                  [
+                    { id: 'click_sandbox', label: 'Click' },
+                    { id: 'payme_sandbox', label: 'Payme' },
+                    { id: 'uzum_sandbox', label: 'Uzum' },
+                    { id: 'cash_on_delivery', label: getLocalizedPaymentMethod(language, 'cash_on_delivery') },
+                  ] as Array<{ id: PaymentMethod; label: string }>
+                ).map((opt) => {
+                  const active = paymentMethod === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(opt.id)}
+                      className={`px-3 py-2.5 rounded-md border text-xs font-medium transition-colors text-left ${
+                        active
+                          ? 'bg-[#1d4e89] text-white border-[#1d4e89]'
+                          : 'bg-white dark:bg-[#171a20] text-[#111318] dark:text-[#e5e7eb] border-[#e4e2da] dark:border-[#272c36] hover:border-[#1d4e89]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <button
               type="submit"
