@@ -534,7 +534,7 @@ export function CheckoutPage() {
 
             <div className="space-y-2">
               <p className="text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
-                {t('checkout.paymentMethodLabel')}
+                {language === 'en' ? 'Payment method' : language === 'ru' ? 'Способ оплаты' : "To'lov usuli"}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(
