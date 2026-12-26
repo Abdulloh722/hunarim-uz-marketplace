@@ -257,7 +257,7 @@ export function ProductDetailPage() {
                 if (e.key === 'ArrowLeft') setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1));
                 if (e.key === 'ArrowRight') setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1));
               }}
-              className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36] focus:outline-none"
+              className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36] focus:outline-none">
               <CraftImage
                 src={product.images[activeImageIdx] ?? product.images[0]}
                 alt={product.name}
