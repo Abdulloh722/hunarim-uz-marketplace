@@ -536,14 +536,30 @@ export function CheckoutPage() {
               <p className="text-xs font-medium text-[#525866] dark:text-[#a1a7b3]">
                 {language === 'en' ? 'Payment method' : language === 'ru' ? 'Способ оплаты' : "To'lov usuli"}
               </p>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {(
                   [
-                    { id: 'click_sandbox', label: 'Click' },
-                    { id: 'payme_sandbox', label: 'Payme' },
-                    { id: 'uzum_sandbox', label: 'Uzum' },
-                    { id: 'cash_on_delivery', label: getLocalizedPaymentMethod(language, 'cash_on_delivery') },
-                  ] as Array<{ id: PaymentMethod; label: string }>
+                    {
+                      id: 'click_sandbox',
+                      label: 'Click',
+                      hint: language === 'en' ? 'Card / Click Pass' : language === 'ru' ? 'Карта / Click Pass' : 'Karta / Click Pass',
+                    },
+                    {
+                      id: 'payme_sandbox',
+                      label: 'Payme',
+                      hint: language === 'en' ? 'Card payment' : language === 'ru' ? 'Оплата картой' : 'Karta orqali',
+                    },
+                    {
+                      id: 'uzum_sandbox',
+                      label: 'Uzum',
+                      hint: language === 'en' ? 'Uzum Bank / Installment' : language === 'ru' ? 'Uzum Bank / Рассрочка' : 'Uzum Bank / Nasiya',
+                    },
+                    {
+                      id: 'cash_on_delivery',
+                      label: getLocalizedPaymentMethod(language, 'cash_on_delivery'),
+                      hint: language === 'en' ? 'Pay courier' : language === 'ru' ? 'Наличными курьеру' : 'Kuryerga topshirish',
+                    },
+                  ] as Array<{ id: PaymentMethod; label: string; hint: string }>
                 ).map((opt) => {
                   const active = paymentMethod === opt.id;
                   return (
@@ -551,13 +567,26 @@ export function CheckoutPage() {
                       key={opt.id}
                       type="button"
                       onClick={() => setPaymentMethod(opt.id)}
-                      className={`px-3 py-2.5 rounded-md border text-xs font-medium transition-colors text-left ${
+                      aria-pressed={active}
+                      className={`w-full min-h-[56px] px-3.5 py-2.5 rounded-lg border text-left transition flex items-center justify-between gap-3 ${
                         active
-                          ? 'bg-[#1d4e89] text-white border-[#1d4e89]'
-                          : 'bg-white dark:bg-[#171a20] text-[#111318] dark:text-[#e5e7eb] border-[#e4e2da] dark:border-[#272c36] hover:border-[#1d4e89]'
+                          ? 'bg-[#1d4e89]/25 border-[#3b82f6] text-white ring-1 ring-[#3b82f6]/50'
+                          : 'bg-white dark:bg-[#141820] text-[#111318] dark:text-[#d4d8e1] border-[#e4e2da] dark:border-[#272c36] hover:border-[#3b82f6]/70 dark:hover:bg-[#1a1f29]'
                       }`}
                     >
-                      {opt.label}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium leading-snug truncate">
+                          {opt.label}
+                        </span>
+                        <span className="block text-[11px] text-[#6b7280] dark:text-[#8d95a5] leading-tight truncate">
+                          {opt.hint}
+                        </span>
+                      </span>
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                          active ? 'bg-[#60a5fa]' : 'border border-[#9ca3af] dark:border-[#525a6a]'
+                        }`}
+                      />
                     </button>
                   );
                 })}
