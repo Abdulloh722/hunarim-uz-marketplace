@@ -16,6 +16,7 @@ import {
 import { SeoHead } from '../../components/ui/SeoHead';
 import { StatusLabel } from '../../components/ui/StatusLabel';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { useToast } from '../../context/ToastContext';
 import { marketplaceService } from '../../services/marketplaceService';
@@ -32,25 +33,108 @@ import {
 import { formatDeliveryOptionsLabel } from '../../utils/listingValidation';
 import { isVerifiedAdmin } from '../../utils/marketplaceLogic';
 
-const ADMIN_NAV: SidebarNavItem[] = [
-  { label: 'Umumiy statistika', to: '/admin', end: true },
-  { label: 'Tasdiqlashlar', to: '/admin/verifications' },
-  { label: 'Hunarmandlar', to: '/admin/artisans' },
-  { label: 'Mahsulotlar', to: '/admin/products' },
-  { label: 'Kategoriyalar', to: '/admin/categories' },
-  { label: 'Buyurtmalar', to: '/admin/orders' },
-  { label: 'Foydalanuvchilar', to: '/admin/users' },
-  { label: 'Tanlanganlar', to: '/admin/featured' },
-  { label: 'Shikoyatlar', to: '/admin/reports' },
-  { label: "Qo'llab-quvvatlash", to: '/admin/support' },
-  { label: 'Audit jurnali', to: '/admin/audit-logs' },
-  { label: 'Sozlamalar', to: '/admin/settings' },
-];
+type AdminLang = 'uz' | 'en' | 'ru';
+
+const ADMIN_COPY = {
+  workspaceTitle: {
+    uz: 'Boshqaruv markazi',
+    en: 'Control Center',
+    ru: 'Центр управления',
+  },
+  loadingAdmin: {
+    uz: 'Admin panel yuklanmoqda...',
+    en: 'Loading admin panel...',
+    ru: 'Загрузка панели администратора...',
+  },
+  navOverview: { uz: 'Umumiy statistika', en: 'Overview', ru: 'Обзор' },
+  navVerifications: { uz: 'Tasdiqlashlar', en: 'Verifications', ru: 'Верификации' },
+  navArtisans: { uz: 'Hunarmandlar', en: 'Artisans', ru: 'Мастера' },
+  navProducts: { uz: 'Mahsulotlar', en: 'Products', ru: 'Товары' },
+  navCategories: { uz: 'Kategoriyalar', en: 'Categories', ru: 'Категории' },
+  navOrders: { uz: 'Buyurtmalar', en: 'Orders', ru: 'Заказы' },
+  navUsers: { uz: 'Foydalanuvchilar', en: 'Users', ru: 'Пользователи' },
+  navFeatured: { uz: 'Tanlanganlar', en: 'Featured', ru: 'Избранные' },
+  navReports: { uz: 'Shikoyatlar', en: 'Reports', ru: 'Жалобы' },
+  navSupport: { uz: "Qo'llab-quvvatlash", en: 'Support', ru: 'Поддержка' },
+  navAuditLogs: { uz: 'Audit jurnali', en: 'Audit Logs', ru: 'Журнал аудита' },
+  navSettings: { uz: 'Sozlamalar', en: 'Settings', ru: 'Настройки' },
+  overviewBreadcrumb: { uz: 'Admin / Statistika', en: 'Admin / Overview', ru: 'Админ / Статистика' },
+  overviewSeoTitle: {
+    uz: 'Admin boshqaruv paneli',
+    en: 'Admin Dashboard',
+    ru: 'Панель администратора',
+  },
+  overviewHeading: {
+    uz: 'Platforma statistikasi',
+    en: 'Platform Statistics',
+    ru: 'Статистика платформы',
+  },
+  usersLabel: { uz: 'Foydalanuvchilar', en: 'Users', ru: 'Пользователи' },
+  artisansLabel: { uz: 'Hunarmandlar', en: 'Artisans', ru: 'Мастера' },
+  pendingVerificationsLabel: {
+    uz: 'Tasdiqlash kutayotgan',
+    en: 'Pending verification',
+    ru: 'Ожидают проверки',
+  },
+  publishedProductsLabel: {
+    uz: 'Sotuvdagi mahsulotlar',
+    en: 'Published products',
+    ru: 'Товары в продаже',
+  },
+  totalOrdersLabel: { uz: 'Jami buyurtmalar', en: 'Total orders', ru: 'Всего заказов' },
+  salesVolumeLabel: { uz: 'Savdo hajmi', en: 'Sales volume', ru: 'Объём продаж' },
+  openReportsLabel: { uz: 'Ochiq shikoyatlar', en: 'Open reports', ru: 'Открытые жалобы' },
+  auditEntriesLabel: { uz: 'Audit yozuvlari', en: 'Audit entries', ru: 'Записи аудита' },
+  recentActionsTitle: {
+    uz: "So'nggi ma'muriy harakatlar",
+    en: 'Recent Admin Actions',
+    ru: 'Последние действия администратора',
+  },
+  noActionsText: {
+    uz: "{adminText('noActionsText', language)}",
+    en: 'No actions yet.',
+    ru: 'Действий пока нет.',
+  },
+} as const;
+
+function adminText(key: keyof typeof ADMIN_COPY, lang: string): string {
+  const safeLang: AdminLang = lang === 'en' || lang === 'ru' ? lang : 'uz';
+  return ADMIN_COPY[key][safeLang];
+}
+
+function getAdminNav(lang: string): SidebarNavItem[] {
+  return [
+    { label: adminText('navOverview', lang), to: '/admin', end: true },
+    { label: adminText('navVerifications', lang), to: '/admin/verifications' },
+    { label: adminText('navArtisans', lang), to: '/admin/artisans' },
+    { label: adminText('navProducts', lang), to: '/admin/products' },
+    { label: adminText('navCategories', lang), to: '/admin/categories' },
+    { label: adminText('navOrders', lang), to: '/admin/orders' },
+    { label: adminText('navUsers', lang), to: '/admin/users' },
+    { label: adminText('navFeatured', lang), to: '/admin/featured' },
+    { label: adminText('navReports', lang), to: '/admin/reports' },
+    { label: adminText('navSupport', lang), to: '/admin/support' },
+    { label: adminText('navAuditLogs', lang), to: '/admin/audit-logs' },
+    { label: adminText('navSettings', lang), to: '/admin/settings' },
+  ];
+}
+
+function formatAdminDate(iso: string, lang: string): string {
+  const locale = lang === 'en' ? 'en-US' : lang === 'ru' ? 'ru-RU' : 'uz-UZ';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return formatDateUz(iso);
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
+}
 
 export function AdminOverviewPage() {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data } = useMarketplace();
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -62,10 +146,10 @@ export function AdminOverviewPage() {
     .reduce((sum, o) => sum + o.totalUzs, 0);
 
   return (
-    <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Statistika" navItems={ADMIN_NAV}>
-      <SeoHead title="Admin boshqaruv paneli" />
+    <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb={adminText('overviewBreadcrumb', language)} navItems={getAdminNav(language)}>
+      <SeoHead title={adminText('overviewSeoTitle', language)} />
       <div className="space-y-8">
-        <h1 className="font-display text-3xl font-semibold">Platforma statistikasi</h1>
+        <h1 className="font-display text-3xl font-semibold">{adminText('overviewHeading', language)}</h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
@@ -86,14 +170,14 @@ export function AdminOverviewPage() {
         </div>
 
         <div className="p-6 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-3">
-          <h2 className="text-base font-semibold">So'nggi ma'muriy harakatlar</h2>
+          <h2 className="text-base font-semibold">{adminText('recentActionsTitle', language)}</h2>
           <div className="divide-y divide-[#e4e2da] dark:divide-[#272c36] text-xs">
             {data.auditLogs.slice(0, 6).map((log) => (
               <div key={log.id} className="py-2.5 flex justify-between gap-4">
                 <span>
                   <strong>{log.actorName}</strong> · {log.action} ({log.entityType}) {log.note ? `— ${log.note}` : ''}
                 </span>
-                <span className="font-mono-tabular text-[#525866] shrink-0">{formatDateUz(log.createdAt)}</span>
+                <span className="font-mono-tabular text-[#525866] shrink-0">{formatAdminDate(log.createdAt, language)}</span>
               </div>
             ))}
           </div>
@@ -104,13 +188,14 @@ export function AdminOverviewPage() {
 }
 
 export function AdminVerificationsPage() {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'listings' | 'artisans'>('listings');
   const [verificationRejectionNotes, setVerificationRejectionNotes] = useState<Record<string, string>>({});
 
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -118,7 +203,7 @@ export function AdminVerificationsPage() {
   const pendingVerifications = data.verifications.filter((v) => v.status === 'pending');
 
   return (
-    <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Tasdiqlashlar" navItems={ADMIN_NAV}>
+    <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Tasdiqlashlar" navItems={getAdminNav(language)}>
       <SeoHead title="Tasdiqlashlar — e'lonlar va hunarmandlar" />
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -287,6 +372,7 @@ function getUserRoleDisplay(role: 'customer' | 'artisan' | 'admin'): {
 }
 
 export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans' }) {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
   const { showToast } = useToast();
@@ -295,7 +381,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
   const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'admin' | 'artisan' | 'customer'>('all');
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -338,7 +424,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
     };
 
     return (
-      <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Foydalanuvchilar" navItems={ADMIN_NAV}>
+      <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Foydalanuvchilar" navItems={getAdminNav(language)}>
         <SeoHead title="Foydalanuvchilar" />
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -529,7 +615,7 @@ export function AdminUsersAndArtisansPage({ mode }: { mode: 'users' | 'artisans'
   const displayedArtisans = selectedArtisan ? [selectedArtisan] : data.artisans;
 
   return (
-    <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Hunarmandlar" navItems={ADMIN_NAV}>
+    <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Hunarmandlar" navItems={getAdminNav(language)}>
       <SeoHead title="Hunarmandlar boshqaruvi" />
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <h1 className="font-display text-3xl font-semibold">
@@ -590,6 +676,7 @@ function getProductTone(status: ProductStatus): 'success' | 'warning' | 'danger'
 }
 
 export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { featuredOnly?: boolean }) {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, catalogSyncing, syncError, refreshData } = useMarketplace();
   const { showToast } = useToast();
@@ -631,7 +718,7 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
     };
   }, [id, contextProduct]);
 
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -681,9 +768,9 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
     if (fetchingProduct && !selectedProduct) {
       return (
         <DashboardLayout
-          workspaceTitle="Boshqaruv markazi"
+          workspaceTitle={adminText('workspaceTitle', language)}
           breadcrumb="Admin / Mahsulot tafsilotlari"
-          navItems={ADMIN_NAV}
+          navItems={getAdminNav(language)}
         >
           <PageLoadingSpinner label="E'lon ma'lumotlari yuklanmoqda..." />
         </DashboardLayout>
@@ -693,9 +780,9 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
     if (!selectedProduct) {
       return (
         <DashboardLayout
-          workspaceTitle="Boshqaruv markazi"
+          workspaceTitle={adminText('workspaceTitle', language)}
           breadcrumb="Admin / E'lon topilmadi"
-          navItems={ADMIN_NAV}
+          navItems={getAdminNav(language)}
         >
           <div className="p-8 rounded-lg bg-white dark:bg-[#171a20] border border-[#e4e2da] dark:border-[#272c36] space-y-4">
             <h1 className="font-display text-2xl font-semibold">E'lon topilmadi</h1>
@@ -723,9 +810,9 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
 
     return (
       <DashboardLayout
-        workspaceTitle="Boshqaruv markazi"
+        workspaceTitle={adminText('workspaceTitle', language)}
         breadcrumb={`Admin / Moderatsiya / ${selectedProduct.name}`}
-        navItems={ADMIN_NAV}
+        navItems={getAdminNav(language)}
       >
         <SeoHead title={`${selectedProduct.name} — Moderatsiya`} />
         <div className="space-y-6">
@@ -1039,9 +1126,9 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
 
   return (
     <DashboardLayout
-      workspaceTitle="Boshqaruv markazi"
+      workspaceTitle={adminText('workspaceTitle', language)}
       breadcrumb={featuredOnly ? 'Admin / Tanlanganlar' : 'Admin / Mahsulotlar'}
-      navItems={ADMIN_NAV}
+      navItems={getAdminNav(language)}
     >
       <SeoHead title="Mahsulotlar moderatsiyasi" />
       <div className="space-y-6">
@@ -1146,11 +1233,12 @@ export function AdminProductsAndFeaturedPage({ featuredOnly = false }: { feature
 }
 
 export function AdminCategoriesPage() {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, refreshData } = useMarketplace();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -1171,7 +1259,7 @@ export function AdminCategoriesPage() {
   };
 
   return (
-    <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Kategoriyalar" navItems={ADMIN_NAV}>
+    <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Kategoriyalar" navItems={getAdminNav(language)}>
       <SeoHead title="Kategoriyalarni boshqarish" />
       <h1 className="font-display text-3xl font-semibold mb-6">Kategoriyalar</h1>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1195,10 +1283,11 @@ export function AdminCategoriesPage() {
 }
 
 export function AdminOrdersAndPaymentsPage() {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, refreshData } = useMarketplace();
   const { id } = useParams();
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
   const selectedOrder = id ? data.orders.find((o) => o.id === id) : undefined;
@@ -1206,7 +1295,7 @@ export function AdminOrdersAndPaymentsPage() {
   const [modalOrder, setModalOrder] = useState<Order | null>(null);
 
   return (
-    <DashboardLayout workspaceTitle="Boshqaruv markazi" breadcrumb="Admin / Buyurtmalar va to'lovlar" navItems={ADMIN_NAV}>
+    <DashboardLayout workspaceTitle={adminText('workspaceTitle', language)} breadcrumb="Admin / Buyurtmalar va to'lovlar" navItems={getAdminNav(language)}>
       <SeoHead title="Buyurtmalar va to'lovlar" />
       <div className="space-y-8">
         <div>
@@ -1320,18 +1409,19 @@ export function AdminOrdersAndPaymentsPage() {
 }
 
 export function AdminReportsAndSupportPage({ mode }: { mode: 'reports' | 'support' | 'reviews' }) {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, refreshData } = useMarketplace();
   const [replyText, setReplyText] = useState<Record<string, string>>({});
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
   return (
     <DashboardLayout
-      workspaceTitle="Boshqaruv markazi"
+      workspaceTitle={adminText('workspaceTitle', language)}
       breadcrumb={`Admin / ${mode === 'reports' ? 'Shikoyatlar' : mode === 'support' ? "Qo'llab-quvvatlash" : 'Sharhlar'}`}
-      navItems={ADMIN_NAV}
+      navItems={getAdminNav(language)}
     >
       <SeoHead title="Moderatsiya va murojaatlar" />
       {mode === 'reports' && (
@@ -1412,6 +1502,7 @@ export function AdminReportsAndSupportPage({ mode }: { mode: 'reports' | 'suppor
 }
 
 export function AdminAuditAndSettingsPage({ mode }: { mode: 'audit' | 'settings' | 'content' }) {
+  const { language } = useLanguage();
   const { user, loading } = useAuth();
   const { data, refreshData } = useMarketplace();
   const [commission, setCommission] = useState(data.settings.commissionPercent);
@@ -1420,7 +1511,7 @@ export function AdminAuditAndSettingsPage({ mode }: { mode: 'audit' | 'settings'
   const [headline, setHeadline] = useState(data.settings.featuredBannerHeadline);
   const [saved, setSaved] = useState(false);
 
-  if (loading) return <PageLoadingSpinner fullScreen label="Admin panel yuklanmoqda..." />;
+  if (loading) return <PageLoadingSpinner fullScreen label={adminText('loadingAdmin', language)} />;
   if (!user) return <Navigate to="/login" replace />;
   if (!isVerifiedAdmin(user)) return <AccessDeniedView />;
 
@@ -1438,9 +1529,9 @@ export function AdminAuditAndSettingsPage({ mode }: { mode: 'audit' | 'settings'
 
   return (
     <DashboardLayout
-      workspaceTitle="Boshqaruv markazi"
+      workspaceTitle={adminText('workspaceTitle', language)}
       breadcrumb={`Admin / ${mode === 'audit' ? 'Audit jurnali' : mode === 'content' ? 'Kontent' : 'Sozlamalar'}`}
-      navItems={ADMIN_NAV}
+      navItems={getAdminNav(language)}
     >
       <SeoHead title="Tizim sozlamalari" />
       {mode === 'audit' ? (
@@ -1453,7 +1544,7 @@ export function AdminAuditAndSettingsPage({ mode }: { mode: 'audit' | 'settings'
                   <p className="font-semibold">{log.action} ({log.entityType}: {log.entityId})</p>
                   <p className="text-[#525866] dark:text-[#a1a7b3]">{log.actorName} {log.note ? `· ${log.note}` : ''}</p>
                 </div>
-                <span className="font-mono-tabular shrink-0">{formatDateUz(log.createdAt)}</span>
+                <span className="font-mono-tabular shrink-0">{formatAdminDate(log.createdAt, language)}</span>
               </div>
             ))}
           </div>
