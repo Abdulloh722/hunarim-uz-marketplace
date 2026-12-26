@@ -31,6 +31,7 @@ export function ProductDetailPage() {
   const product = canViewProductDetail(rawProduct, user, data.artisans) ? rawProduct : undefined;
   const isPubliclyPublished = product?.status === 'published';
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const [qty, setQty] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -46,6 +47,7 @@ export function ProductDetailPage() {
 
   useEffect(() => {
     setActiveImageIdx(0);
+    setSlideDir(1);
     setQty(1);
     setAddedFeedback(false);
     setMessageOpen(false);
@@ -254,21 +256,28 @@ export function ProductDetailPage() {
               tabIndex={0}
               onKeyDown={(e) => {
                 if (product.images.length <= 1) return;
-                if (e.key === 'ArrowLeft') setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1));
-                if (e.key === 'ArrowRight') setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1));
+                if (e.key === 'ArrowLeft') { setSlideDir(-1); setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1)); }
+                if (e.key === 'ArrowRight') { setSlideDir(1); setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1)); }
               }}
               className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36] focus:outline-none">
-              <CraftImage
-                src={product.images[activeImageIdx] ?? product.images[0]}
-                alt={product.name}
-                fallbackLabel={product.name}
-                className="w-full h-full object-cover"
-              />
+              <div
+                key={`${activeImageIdx}-${product.images[activeImageIdx] ?? ''}`}
+                className={`w-full h-full transition-all duration-300 ease-out motion-reduce:transition-none ${
+                  slideDir === 1 ? 'animate-[fadeSlideInRight_280ms_ease-out]' : 'animate-[fadeSlideInLeft_280ms_ease-out]'
+                }`}
+              >
+                <CraftImage
+                  src={product.images[activeImageIdx] ?? product.images[0]}
+                  alt={product.name}
+                  fallbackLabel={product.name}
+                  className="w-full h-full object-cover"
+                />
+              </div>
               {product.images.length > 1 && (
                 <>
                   <button
                     type="button"
-                    onClick={() => setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1))}
+                    onClick={() => { setSlideDir(-1); setActiveImageIdx((i) => (i === 0 ? product.images.length - 1 : i - 1)); }}
                     aria-label={language === 'en' ? 'Previous image' : language === 'ru' ? 'Предыдущее фото' : 'Oldingi rasm'}
                     className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 dark:bg-[#171a20]/90 text-[#111318] dark:text-white border border-black/10 dark:border-white/15 flex items-center justify-center shadow transition hover:scale-105"
                   >
@@ -276,7 +285,7 @@ export function ProductDetailPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1))}
+                    onClick={() => { setSlideDir(1); setActiveImageIdx((i) => (i === product.images.length - 1 ? 0 : i + 1)); }}
                     aria-label={language === 'en' ? 'Next image' : language === 'ru' ? 'Следующее фото' : 'Keyingi rasm'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 dark:bg-[#171a20]/90 text-[#111318] dark:text-white border border-black/10 dark:border-white/15 flex items-center justify-center shadow transition hover:scale-105"
                   >
@@ -294,7 +303,7 @@ export function ProductDetailPage() {
                   <button
                     key={img + i}
                     type="button"
-                    onClick={() => setActiveImageIdx(i)}
+                    onClick={() => { setSlideDir(i >= activeImageIdx ? 1 : -1); setActiveImageIdx(i); }}
                     aria-label={`${product.name} surat ${i + 1}`}
                     className={`w-24 aspect-[4/3] rounded-md overflow-hidden border ${
                       i === activeImageIdx ? 'border-[#1d4e89]' : 'border-[#e4e2da] dark:border-[#272c36]'
