@@ -262,9 +262,7 @@ export function ProductDetailPage() {
               className="relative aspect-[4/3] rounded-lg overflow-hidden bg-[#f3f2ee] dark:bg-[#1e222a] border border-[#e4e2da] dark:border-[#272c36] focus:outline-none">
               <div
                 key={`${activeImageIdx}-${product.images[activeImageIdx] ?? ''}`}
-                className={`w-full h-full transition-all duration-300 ease-out motion-reduce:transition-none ${
-                  slideDir === 1 ? 'animate-[fadeSlideInRight_280ms_ease-out]' : 'animate-[fadeSlideInLeft_280ms_ease-out]'
-                }`}
+                className={`w-full h-full ${slideDir === 1 ? 'hunarim-slide-next' : 'hunarim-slide-prev'}`}
               >
                 <CraftImage
                   src={product.images[activeImageIdx] ?? product.images[0]}
