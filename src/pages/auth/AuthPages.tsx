@@ -65,7 +65,7 @@ const AUTH_COPY = {
     ru: 'Ошибка регистрации',
   },
   confirmPassword: { uz: 'Parolni tasdiqlang', en: 'Confirm password', ru: 'Подтвердите пароль' },
-  goToLoginPage: { uz: "{authText('goToLoginPage', language)}", en: 'Go to sign-in page', ru: 'Перейти на страницу входа' },
+  goToLoginPage: { uz: 'Kirish sahifasiga o‘tish', en: 'Go to sign-in page', ru: 'Перейти на страницу входа' },
   creating: { uz: 'Yaratilmoqda...', en: 'Creating...', ru: 'Создание...' },
   haveAccount: { uz: 'Hisobingiz bormi?', en: 'Already have an account?', ru: 'Уже есть аккаунт?' },
   resetTitle: { uz: 'Parolni tiklash', en: 'Reset password', ru: 'Восстановление пароля' },

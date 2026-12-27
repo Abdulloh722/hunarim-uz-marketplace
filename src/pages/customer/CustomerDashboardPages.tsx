@@ -190,7 +190,7 @@ export function CustomerOrderDetailPage() {
     setError('');
     try {
       await marketplaceService.cancelCustomerOrder(user.id, order.id, cancelReason);
-      refreshData();
+      await refreshData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Bekor qilib bo‘lmadi');
     }
