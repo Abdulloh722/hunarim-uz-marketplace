@@ -422,6 +422,41 @@ export const marketplaceService = {
     }
   },
 
+  async deleteAccount(): Promise<void> {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      throw new Error("Supabase klienti topilmadi.");
+    }
+
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+      throw new Error("Sessiya topilmadi. Qayta tizimga kiring.");
+    }
+
+    const res = await fetch(
+      "https://ptcnpfxvtkaloabuegaw.supabase.co/functions/v1/delete-account",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || "Profilni o'chirib bo'lmadi.");
+    }
+
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    await supabase.auth.signOut();
+  },
+
   async getCurrentSessionUser(): Promise<Profile | null> {
     const supabase = getSupabaseClient();
     if (supabase) {

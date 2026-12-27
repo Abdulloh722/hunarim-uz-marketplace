@@ -543,6 +543,25 @@ export function CustomerReviewsPage() {
 export function CustomerProfileAndSettingsPage({ section }: { section: 'profile' | 'settings' | 'security' }) {
   const { user, refreshUser } = useAuth();
   const { refreshData, theme, toggleTheme } = useMarketplace();
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== "O'CHIRISH") return;
+    setIsDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      await marketplaceService.deleteAccount();
+      window.location.href = '/';
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error ? err.message : "Profilni o'chirib bo'lmadi."
+      );
+      setIsDeletingAccount(false);
+    }
+  };
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [region, setRegion] = useState(user?.region ?? 'Toshkent shahri');
@@ -608,9 +627,63 @@ export function CustomerProfileAndSettingsPage({ section }: { section: 'profile'
             <Link to="/auth/forgot-password" className="inline-block px-4 py-2 rounded-md bg-[#1d4e89] text-white text-xs font-medium">
               Parolni yangilash
             </Link>
+            <div className="mt-6 pt-5 border-t border-red-500/30 space-y-2">
+              <p className="text-xs font-semibold text-red-400">Xavfli zona</p>
+              <p className="text-xs text-[#525866] dark:text-[#a1a7b3]">
+                Profil o'chirilsa, hisobingiz va kirish huquqingiz qaytarib bo'lmaydigan tarzda o'chiriladi.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null);
+                  setDeleteConfirmText('');
+                  setShowDeleteModal(true);
+                }}
+                className="px-4 py-2 rounded-md bg-red-600 text-white text-xs font-medium hover:bg-red-700"
+              >
+                Profilni o'chirish
+              </button>
+            </div>
           </div>
         )}
       </div>
+
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-xl border border-[#272c36] bg-[#171a20] p-6 text-white space-y-3">
+            <h4 className="text-lg font-semibold">Profilni rostdan o'chirasizmi?</h4>
+            <p className="text-xs text-[#a1a7b3]">
+              Tasdiqlash uchun pastga <strong>O&apos;CHIRISH</strong> deb yozing.
+            </p>
+            <input
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="O'CHIRISH"
+              className="w-full min-h-10 px-3 rounded-md bg-[#101216] border border-[#272c36] text-sm text-white outline-none focus:border-red-500"
+            />
+            {deleteError && <p className="text-xs text-red-400">{deleteError}</p>}
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 rounded-md border border-[#272c36] text-xs text-[#a1a7b3] hover:bg-[#222731]"
+              >
+                Bekor qilish
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingAccount || deleteConfirmText.trim().toUpperCase() !== "O'CHIRISH"}
+                onClick={handleDeleteAccount}
+                className="px-4 py-2 rounded-md bg-red-600 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-40"
+              >
+                {isDeletingAccount ? "O'chirilmoqda..." : "Butunlay o'chirish"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
