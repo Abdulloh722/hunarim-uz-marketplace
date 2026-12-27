@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { marketplaceService } from '../../services/marketplaceService';
 
 interface DeleteAccountSectionProps {
   role: 'customer' | 'artisan';
 }
 
 export function DeleteAccountSection({ role }: DeleteAccountSectionProps) {
-  const { deleteAccount } = useAuth();
   const [open, setOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [ackArtisanData, setAckArtisanData] = useState(false);
@@ -22,7 +21,7 @@ export function DeleteAccountSection({ role }: DeleteAccountSectionProps) {
     setLoading(true);
     setError(null);
     try {
-      await deleteAccount();
+      await marketplaceService.deleteAccount();
       window.location.href = '/';
     } catch (err) {
       setError(err instanceof Error ? err.message : "Profilni o'chirib bo'lmadi.");
