@@ -796,13 +796,17 @@ export const marketplaceService = {
     }
 
     const now = new Date().toISOString();
+    const wasPaid = order.paymentStatus === 'paid';
+    const baseNote = reason || 'Xaridor tomonidan bekor qilindi';
+    const cancelNote = wasPaid ? `${baseNote} (to'lovni qaytarish / refund kutilmoqda)` : baseNote;
+
     order.status = 'cancelled';
     order.updatedAt = now;
     if (!wasAlreadyCancelled) {
       order.statusHistory.push({
         status: 'cancelled',
         at: now,
-        note: reason || 'Xaridor tomonidan bekor qilindi',
+        note: cancelNote,
       });
 
       if (!remoteRestored) {
