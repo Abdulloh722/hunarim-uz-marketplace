@@ -14,7 +14,6 @@ import {
 import { OrderDetailsModal } from '../../components/orders/OrderDetailsModal';
 import type { Order } from '../../types/marketplace';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { DeleteAccountSection } from '../../components/auth/DeleteAccountSection';
 import { DashboardLayout, type SidebarNavItem } from '../../components/layout/DashboardLayout';
 import { CraftImage } from '../../components/ui/CraftVisuals';
 import { GlowingField } from '../../components/ui/GlowingInput';
@@ -72,6 +71,7 @@ const ARTISAN_NAV_LABELS = {
     'Tahlillar',
     'Daromadlar',
     'Profil va sozlamalar',
+    'Xavfsizlik',
   ],
   en: [
     'Dashboard',
@@ -86,6 +86,7 @@ const ARTISAN_NAV_LABELS = {
     'Analytics',
     'Earnings',
     'Profile & Settings',
+    'Security',
   ],
   ru: [
     'Панель управления',
@@ -100,6 +101,7 @@ const ARTISAN_NAV_LABELS = {
     'Аналитика',
     'Доходы',
     'Профиль и настройки',
+    'Безопасность',
   ],
 } as const;
 
@@ -205,6 +207,7 @@ export function getArtisanNav(lang: string): SidebarNavItem[] {
     { to: '/artisan/analytics' },
     { to: '/artisan/earnings' },
     { to: '/artisan/profile' },
+    { to: '/artisan/security' },
   ];
   return routes.map((r, i) => ({ label: labels[i], ...r }));
 }
@@ -880,8 +883,7 @@ export function ArtisanShopManagePage({ editMode = false }: { editMode?: boolean
           <p><strong>Shahar/Tuman:</strong> {shop.city}</p>
           <p><strong>Yetkazib berish:</strong> {shop.deliveryPolicy}</p>
         </div>
-        <DeleteAccountSection role="artisan" />
-      </div>
+</div>
     </DashboardLayout>
   );
 }
