@@ -240,8 +240,8 @@ export default function App() {
                       <Route path="/artisan/reviews" element={<ProtectedRoute requiredRole="artisan"><ArtisanReviewsAndAnalyticsPage mode="reviews" /></ProtectedRoute>} />
                       <Route path="/artisan/analytics" element={<ProtectedRoute requiredRole="artisan"><ArtisanReviewsAndAnalyticsPage mode="analytics" /></ProtectedRoute>} />
                       <Route path="/artisan/earnings" element={<ProtectedRoute requiredRole="artisan"><ArtisanReviewsAndAnalyticsPage mode="earnings" /></ProtectedRoute>} />
-                      <Route path="/artisan/settings" element={<ProtectedRoute requiredRole="artisan"><CustomerProfileAndSettingsPage section="settings" /></ProtectedRoute>} />
-                      <Route path="/artisan/profile" element={<ProtectedRoute requiredRole="artisan"><CustomerProfileAndSettingsPage section="profile" /></ProtectedRoute>} />
+                      <Route path="/artisan/settings" element={<ProtectedRoute requiredRole="artisan"><CustomerProfileAndSettingsPage section="settings" layout="artisan" /></ProtectedRoute>} />
+                      <Route path="/artisan/profile" element={<ProtectedRoute requiredRole="artisan"><CustomerProfileAndSettingsPage section="profile" layout="artisan" /></ProtectedRoute>} />
 
                       {/* Admin Panel Routes */}
                       <Route path="/admin" element={<ProtectedRoute requiredRole="admin"><AdminOverviewPage /></ProtectedRoute>} />

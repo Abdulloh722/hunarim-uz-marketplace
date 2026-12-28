@@ -189,7 +189,7 @@ function localizeWorkshopName(name: string, lang: string): string {
   return name;
 }
 
-function getArtisanNav(lang: string): SidebarNavItem[] {
+export function getArtisanNav(lang: string): SidebarNavItem[] {
   const key = lang === 'en' || lang === 'ru' ? lang : 'uz';
   const labels = ARTISAN_NAV_LABELS[key];
   const routes: Array<{ to: string; end?: boolean }> = [

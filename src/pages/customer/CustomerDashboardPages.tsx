@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { DashboardLayout, type SidebarNavItem } from '../../components/layout/DashboardLayout';
+import { getArtisanNav } from '../artisan/ArtisanDashboardPages';
 import { ProductCard } from '../../components/ui/ProductCard';
 import { SeoHead } from '../../components/ui/SeoHead';
 import { StatusLabel } from '../../components/ui/StatusLabel';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { marketplaceService } from '../../services/marketplaceService';
 import {
   formatDateUz,
@@ -540,9 +542,10 @@ export function CustomerReviewsPage() {
   );
 }
 
-export function CustomerProfileAndSettingsPage({ section }: { section: 'profile' | 'settings' | 'security' }) {
+export function CustomerProfileAndSettingsPage({ section, layout = 'customer' }: { section: 'profile' | 'settings' | 'security'; layout?: 'customer' | 'artisan' }) {
   const { user, refreshUser } = useAuth();
   const { refreshData, theme, toggleTheme } = useMarketplace();
+  const { language } = useLanguage();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -579,9 +582,9 @@ export function CustomerProfileAndSettingsPage({ section }: { section: 'profile'
 
   return (
     <DashboardLayout
-      workspaceTitle="Xaridor kabineti"
-      breadcrumb={`Kabinet / ${section === 'profile' ? 'Profil' : section === 'settings' ? 'Sozlamalar' : 'Xavfsizlik'}`}
-      navItems={CUSTOMER_NAV}
+      workspaceTitle={layout === 'artisan' ? 'Hunarmand paneli' : 'Xaridor kabineti'}
+      breadcrumb={`${layout === 'artisan' ? 'Ustaxona' : 'Kabinet'} / ${section === 'profile' ? 'Profil' : section === 'settings' ? 'Sozlamalar' : 'Xavfsizlik'}`}
+      navItems={layout === 'artisan' ? getArtisanNav(language) : CUSTOMER_NAV}
     >
       <SeoHead title="Profil va sozlamalar" />
       <h1 className="font-display text-3xl font-semibold mb-6">
