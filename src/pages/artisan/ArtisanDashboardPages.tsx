@@ -196,7 +196,7 @@ export function getArtisanNav(lang: string): SidebarNavItem[] {
   const labels = ARTISAN_NAV_LABELS[key];
   const routes: Array<{ to: string; end?: boolean }> = [
     { to: '/artisan', end: true },
-    { to: '/dashboard/listings' },
+    { to: '/dashboard/listings', end: true },
     { to: '/dashboard/listings/new' },
     { to: '/dashboard/onboarding' },
     { to: '/artisan/verification' },
