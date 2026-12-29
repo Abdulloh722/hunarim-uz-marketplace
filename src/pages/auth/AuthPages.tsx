@@ -519,6 +519,9 @@ export function ResetPasswordPage() {
         // ignore storage errors
       }
       setDone(true);
+      window.setTimeout(() => {
+        window.location.assign('/');
+      }, 600);
     } catch {
       setError('Tarmoq xatoligi. Qayta urinib ko‘ring.');
     } finally {
