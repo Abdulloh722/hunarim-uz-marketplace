@@ -458,7 +458,8 @@ export async function updateProfileAccountStatusByAdminInSupabase(
     if (error) {
       return { ok: false, error: error.message };
     }
-    return { ok: true };
+    const email = typeof payload.email === 'string' ? payload.email.trim() : '';
+    return { ok: true, ...(email ? { email } : {}) };
   } catch (err) {
     return {
       ok: false,
@@ -1364,7 +1365,7 @@ export async function verifyOtpViaSupabase(input: {
 export async function resetPasswordViaSupabase(input: {
   resetToken: string;
   password: string;
-}): Promise<{ ok: boolean; error?: string }> {
+}): Promise<{ ok: boolean; email?: string; error?: string }> {
   const supabase = getSupabaseClient();
   if (!supabase) {
     return { ok: false, error: 'Supabase client is not configured.' };

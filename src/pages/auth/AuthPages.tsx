@@ -11,7 +11,7 @@ import { SeoHead } from '../../components/ui/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { MarketplaceAuthError } from '../../services/marketplaceService';
-import { resetPasswordViaSupabase } from '../../services/supabaseSync';
+import { getSupabaseClient, resetPasswordViaSupabase } from '../../services/supabaseSync';
 import type { Profile } from '../../types/marketplace';
 import { isVerifiedAdmin, sanitizeReturnTo } from '../../utils/marketplaceLogic';
 
@@ -517,6 +517,15 @@ export function ResetPasswordPage() {
         sessionStorage.removeItem(RESET_TOKEN_STORAGE_KEY);
       } catch {
         // ignore storage errors
+      }
+      if (res.email) {
+        const supabase = getSupabaseClient();
+        if (supabase) {
+          await supabase.auth.signInWithPassword({
+            email: res.email,
+            password,
+          });
+        }
       }
       setDone(true);
       window.setTimeout(() => {

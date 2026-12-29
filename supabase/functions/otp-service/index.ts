@@ -400,7 +400,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: false, code: 'UPDATE_FAILED', error: updateErr.message }, 500);
     }
 
-    return reply({ ok: true, message: 'Password updated successfully.' }, 200);
+    return reply({ ok: true, email: targetUser.email ?? verifiedEmail, message: 'Password updated successfully.' }, 200);
   }
 
   // action === 'verify'
