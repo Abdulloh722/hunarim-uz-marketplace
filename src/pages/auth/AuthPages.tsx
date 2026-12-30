@@ -518,14 +518,24 @@ export function ResetPasswordPage() {
       } catch {
         // ignore storage errors
       }
-      if (res.email) {
-        const supabase = getSupabaseClient();
-        if (supabase) {
-          await supabase.auth.signInWithPassword({
-            email: res.email,
-            password,
-          });
-        }
+      if (!res.email) {
+        setError('Parol yangilandi, lekin akkaunt emaili qaytmadi. Qayta kirib ko‘ring.');
+        return;
+      }
+
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        setError('Parol yangilandi, lekin Supabase ulanishi topilmadi.');
+        return;
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: res.email,
+        password,
+      });
+      if (signInError) {
+        setError(`Parol yangilandi, lekin avtomatik kirishda xato: ${signInError.message}`);
+        return;
       }
       setDone(true);
       window.setTimeout(() => {
