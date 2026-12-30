@@ -537,6 +537,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (serverRes.resetToken) {
           try {
             sessionStorage.setItem(RESET_TOKEN_STORAGE_KEY, serverRes.resetToken);
+            if (email) {
+              sessionStorage.setItem('hunarim_reset_email', email.trim().toLowerCase());
+            }
           } catch {
             // ignore storage errors
           }
