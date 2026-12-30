@@ -1403,7 +1403,8 @@ export async function resetPasswordViaSupabase(input: {
       };
     }
 
-    return { ok: true };
+    const email = typeof payload.email === 'string' ? payload.email.trim() : undefined;
+    return { ok: true, ...(email ? { email } : {}) };
   } catch {
     return { ok: false, error: 'Tarmoq xatoligi. Qayta urinib ko‘ring.' };
   }
