@@ -783,7 +783,7 @@ export async function moderateProductListingInSupabase(
     } catch {
       // Best-effort override persistence for non-UUID seed records
     }
-    return { ok: true };
+    return { ok: true, email: typeof payload.email === 'string' ? payload.email : undefined };
   }
 
   try {
