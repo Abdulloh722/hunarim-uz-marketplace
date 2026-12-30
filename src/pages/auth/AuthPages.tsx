@@ -11,7 +11,8 @@ import { SeoHead } from '../../components/ui/SeoHead';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { MarketplaceAuthError } from '../../services/marketplaceService';
-import { getSupabaseClient, resetPasswordViaSupabase } from '../../services/supabaseSync';
+import { getSupabaseClient } from '../../lib/supabase';
+import { resetPasswordViaSupabase } from '../../services/supabaseSync';
 import type { Profile } from '../../types/marketplace';
 import { isVerifiedAdmin, sanitizeReturnTo } from '../../utils/marketplaceLogic';
 
