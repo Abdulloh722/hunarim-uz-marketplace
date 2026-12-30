@@ -519,7 +519,15 @@ export function ResetPasswordPage() {
       } catch {
         // ignore storage errors
       }
-      if (!res.email) {
+      let emailForLogin = (res.email ?? '').trim();
+      if (!emailForLogin) {
+        try {
+          emailForLogin = (sessionStorage.getItem('hunarim_reset_email') ?? '').trim();
+        } catch {
+          emailForLogin = '';
+        }
+      }
+      if (!emailForLogin) {
         setError('Parol yangilandi, lekin akkaunt emaili qaytmadi. Qayta kirib ko‘ring.');
         return;
       }
@@ -531,7 +539,7 @@ export function ResetPasswordPage() {
       }
 
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: res.email,
+        email: emailForLogin,
         password,
       });
       if (signInError) {
